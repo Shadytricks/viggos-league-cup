@@ -169,6 +169,16 @@
 
   <div class="panel">
     <details>
+      <summary>🔍 Kontrollér mod FPL <small style="color:var(--ink-dim);">(stemmer de gemte point?)</small></summary>
+      <p class="hint" style="margin-top:10px;">Sammenligner alle gemte runder med FPL's endelige tal og viser forskellene. Ændrer intet i arket.</p>
+      <button class="secondary" id="audit-btn" onclick="runAudit()" style="width:100%;">Kontrollér alle runder</button>
+      <p class="hint" id="audit-status" style="margin:10px 0 0;"></p>
+      <div id="audit-result" style="overflow-x:auto;"></div>
+    </details>
+  </div>
+
+  <div class="panel">
+    <details>
       <summary>🗑️ Slet en runde <small style="color:var(--ink-dim);">(hvis en runde blev indtastet forkert eller som test)</small></summary>
       <p class="hint" style="margin-top:10px;">Trækker automatisk bøden, sejren, sæsonpointene og transfers for den valgte runde fra igen, sletter runden fra loggen, og genberegner bedste/dårligste-runde-rekorderne ud fra det, der er tilbage. Kan ikke fortrydes.</p>
       <div class="setup-row">
@@ -190,7 +200,24 @@
         <div id="fpl-mapping-panel" style="display:none; background:var(--panel-2); border-radius:8px; padding:10px; margin-top:10px;">
           <div style="font-size:11.5px; color:var(--gold-soft); font-weight:700; margin-bottom:8px;">Kobl jeres 8 hold til FPL-managere</div>
           <div id="fpl-mapping-rows"></div>
-          <button class="secondary" onclick="saveMappingAndFetch()" style="width:100%; margin-top:8px;">Gem kobling & hent point</button>
+          <div style="margin-top:8px;">
+            <label style="font-size:11px;">Kode</label>
+            <input type="password" id="mapping-code-input" placeholder="Kode" style="margin-bottom:8px;">
+          </div>
+          <button class="secondary" onclick="saveMappingAndFetch()" style="width:100%;">Gem kobling & hent point</button>
+        </div>
+      </div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
+        <button class="secondary" onclick="openNewSeasonPanel()" style="width:100%; font-size:11px; color:#ff8080; border-color:#ff8080;">🆕 Generer ny sæson</button>
+        <div id="new-season-panel" style="display:none; background:var(--panel-2); border-radius:8px; padding:10px; margin-top:10px;">
+          <p class="hint" style="margin:0 0 8px;">Arkiverer denne sæsons slutstilling under "Tidligere vindere" og placeringshistorik, genererer næste sæsons skrive-rotation ud fra slutstillingen, og nulstiller bødekasse, sejre, sæsonpoint, transfers, log og rekorder til en frisk sæson. FPL-kobling (individuelle manager-ID'er), stilguide og manager-info rører den ikke. <b>Kan ikke fortrydes.</b></p>
+          <label style="font-size:11px;">Sæsonen der afsluttes (fx 26/27)</label>
+          <input type="text" id="new-season-label-input" placeholder="26/27" style="margin-bottom:8px;">
+          <label style="font-size:11px;">Nyt FPL liga-ID (valgfrit — kun hvis I opretter en ny FPL-liga til den kommende sæson)</label>
+          <input type="text" id="new-season-league-id-input" placeholder="Lad stå tomt for at beholde det nuværende" style="margin-bottom:8px;">
+          <label style="font-size:11px;">Kode</label>
+          <input type="password" id="new-season-code-input" placeholder="Kode" style="margin-bottom:8px;">
+          <button class="secondary" onclick="generateNewSeason()" style="width:100%; color:#ff8080; border-color:#ff8080;">Generer ny sæson</button>
         </div>
       </div>
     </details>
@@ -232,27 +259,23 @@
     <div class="panel">
       <h2>🏆 Tidligere vindere</h2>
       <table>
-        <thead><tr><th>Sæson</th><th>Manager</th><th>Point</th></tr></thead>
-        <tbody>
-          <tr><td>25/26</td><td>Rasmus Lindkær</td><td>2340</td></tr><tr><td>24/25</td><td>Emil Jensen</td><td>2521</td></tr><tr><td>23/24</td><td>Emil Jensen</td><td>2486</td></tr><tr><td>22/23</td><td>Lasse Rønn</td><td>2499</td></tr>
-        </tbody>
+        <thead><tr><th>Sæson</th><th>Vinder</th><th>Point</th></tr></thead>
+        <tbody id="previous-winners-body"></tbody>
       </table>
     </div>
     <div class="panel">
       <h2>👥 Aktive hold — placeringshistorik</h2>
-      <div class="history-grid">
-        <div class="history-card"><div class="name">Lalboination</div><div class="places">1 → 6 → 5 → 5</div></div><div class="history-card"><div class="name">Sunred Ultras</div><div class="places">2 → 3 → 4 → 7</div></div><div class="history-card"><div class="name">Stardom Hotspurs</div><div class="places">3 → 2 → 3 → 4</div></div><div class="history-card"><div class="name">Fred FC</div><div class="places">4 → 4 → 2 → 3</div></div><div class="history-card"><div class="name">Kokos</div><div class="places">5 → 1 → 1 → 2</div></div><div class="history-card"><div class="name">FC Tolstrup</div><div class="places">6 → 8 → 8 → 8</div></div><div class="history-card"><div class="name">John Dennis</div><div class="places">– → 5 → 7 → 6</div></div><div class="history-card"><div class="name">FC Lindcastle</div><div class="places">– → 7 → 6 → 1</div></div>
-      </div>
+      <div class="history-grid" id="placement-history-body"></div>
     </div>
   </div>
 
 </main>
 
-<footer>Viggos League Cup · Internt værktøj til ugentlig rundeskriv og bødekasse-beregning · v2.3.2</footer>
+<footer>Viggos League Cup · Internt værktøj til ugentlig rundeskriv og bødekasse-beregning · v3.2</footer>
 
 <script>
 const TEAM_NAMES = ["Lalboination", "Sunred Ultras", "Stardom Hotspurs", "Fred FC", "Kokos", "FC Tolstrup", "John Dennis", "FC Lindcastle"];
-const ROTATION = [{"gw": 1, "team": "FC Tolstrup"}, {"gw": 2, "team": "Sunred Ultras"}, {"gw": 3, "team": "FC Tolstrup"}, {"gw": 4, "team": "Sunred Ultras"}, {"gw": 5, "team": "John Dennis"}, {"gw": 6, "team": "Lalboination"}, {"gw": 7, "team": "Stardom Hotspurs"}, {"gw": 8, "team": "Fred FC"}, {"gw": 9, "team": "Kokos"}, {"gw": 10, "team": "FC Lindcastle"}, {"gw": 11, "team": "FC Tolstrup"}, {"gw": 12, "team": "Sunred Ultras"}, {"gw": 13, "team": "John Dennis"}, {"gw": 14, "team": "Lalboination"}, {"gw": 15, "team": "Stardom Hotspurs"}, {"gw": 16, "team": "Fred FC"}, {"gw": 17, "team": "Kokos"}, {"gw": 18, "team": "FC Lindcastle"}, {"gw": 19, "team": "FC Tolstrup"}, {"gw": 20, "team": "Sunred Ultras"}, {"gw": 21, "team": "John Dennis"}, {"gw": 22, "team": "Lalboination"}, {"gw": 23, "team": "Stardom Hotspurs"}, {"gw": 24, "team": "Fred FC"}, {"gw": 25, "team": "Kokos"}, {"gw": 26, "team": "FC Lindcastle"}, {"gw": 27, "team": "FC Tolstrup"}, {"gw": 28, "team": "Sunred Ultras"}, {"gw": 29, "team": "John Dennis"}, {"gw": 30, "team": "Lalboination"}, {"gw": 31, "team": "Stardom Hotspurs"}, {"gw": 32, "team": "Fred FC"}, {"gw": 33, "team": "Kokos"}, {"gw": 34, "team": "FC Lindcastle"}, {"gw": 35, "team": "FC Tolstrup"}, {"gw": 36, "team": "Sunred Ultras"}, {"gw": 37, "team": "John Dennis"}, {"gw": 38, "team": "Lalboination"}];
+let ROTATION = []; // populated from currentState.rotation once the Google Sheet connects
 const WEEKLY_FINES = [0,5,5,10,10,15,15,20];
 const BONUS_ROUNDS = [10,20,30];
 const CHIPS = ["Ingen","Wildcard","Bench Boost","Triple Captain","Free Hit"];
@@ -316,6 +339,60 @@ async function fetchFromFPL() {
     await fetchHistoricalPointsForGW(gw);
   } catch (err) {
     status.textContent = '⚠️ Kunne ikke hente fra FPL — tjek forbindelsen.';
+  }
+}
+
+function openNewSeasonPanel() {
+  const panel = document.getElementById('new-season-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+async function generateNewSeason() {
+  const status = document.getElementById('connection-status');
+  const seasonLabel = document.getElementById('new-season-label-input').value.trim();
+  const newLeagueId = document.getElementById('new-season-league-id-input').value.trim();
+  const code = document.getElementById('new-season-code-input').value.trim();
+
+  if (!seasonLabel) { alert('Indtast hvilken sæson der afsluttes (fx "26/27").'); return; }
+  if (!code) { alert('Indtast koden for at generere en ny sæson.'); return; }
+
+  const confirmed = confirm(
+    `Er du HELT sikker på at du vil afslutte sæson ${seasonLabel}?\n\n` +
+    `Dette vil:\n` +
+    `- Arkivere den nuværende slutstilling under "Tidligere vindere" og placeringshistorik\n` +
+    `- Generere en helt ny skrive-rotation for næste sæson\n` +
+    `- Nulstille bødekasse, sejre, sæsonpoint, transfers, log og rekorder til nul` +
+    (newLeagueId ? `\n- Opdatere FPL liga-ID til ${newLeagueId}` : '') + `\n\n` +
+    `Dette kan IKKE fortrydes. Fortsæt?`
+  );
+  if (!confirmed) return;
+
+  status.textContent = `Genererer ny sæson (${seasonLabel})...`;
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'generateNewSeason', seasonLabel, newLeagueId, code})
+    });
+    const data = await res.json();
+    if (data.error) {
+      status.textContent = `⛔ ${data.error}`;
+      alert(data.error);
+      return;
+    }
+    currentState = data;
+    ROTATION = data.rotation || [];
+    renderLiveBodekasse(data);
+    renderSeasonHistory(data);
+    renderGWOptions();
+    selectNextUnloggedGW();
+    document.getElementById('new-season-panel').style.display = 'none';
+    document.getElementById('new-season-label-input').value = '';
+    document.getElementById('new-season-league-id-input').value = '';
+    document.getElementById('new-season-code-input').value = '';
+    status.textContent = `✅ Ny sæson genereret — ${seasonLabel} er arkiveret, og rotationen er klar til næste sæson.`;
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke generere ny sæson — tjek forbindelsen.';
   }
 }
 
@@ -390,6 +467,10 @@ function renderMappingPanel(mapping) {
 }
 
 async function saveMappingAndFetch() {
+  const code = document.getElementById('mapping-code-input').value.trim();
+  const status = document.getElementById('fpl-fetch-status');
+  if (!code) { alert('Indtast koden for at gemme koblingen.'); return; }
+
   const mapping = TEAM_NAMES.map((name, i) => {
     const sel = document.getElementById(`fplmap-${i}`);
     const entryId = sel.value;
@@ -397,19 +478,81 @@ async function saveMappingAndFetch() {
     return {ourTeam: name, fplEntryId: entryId, fplEntryName: match ? match.entry_name : ''};
   });
 
-  const status = document.getElementById('fpl-fetch-status');
   status.textContent = 'Gemmer kobling...';
   try {
-    await fetch(SHEET_URL, {
+    const res = await fetch(SHEET_URL, {
       method: 'POST',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify({action: 'saveMapping', mapping})
+      body: JSON.stringify({action: 'saveMapping', mapping, code})
     });
+    const data = await res.json();
+    if (data.error) {
+      status.textContent = `⛔ ${data.error}`;
+      alert(data.error);
+      return;
+    }
     document.getElementById('fpl-mapping-panel').style.display = 'none';
+    document.getElementById('mapping-code-input').value = '';
     await fetchHistoricalPointsForGW(document.getElementById('gw-input').value);
   } catch (err) {
     status.textContent = '⚠️ Kunne ikke gemme koblingen.';
   }
+}
+
+async function runAudit() {
+  const btn = document.getElementById('audit-btn');
+  const status = document.getElementById('audit-status');
+  const box = document.getElementById('audit-result');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  box.innerHTML = '';
+  status.textContent = 'Henter alle runder fra FPL...';
+  try {
+    const res = await fetch(SHEET_URL + '?action=fplAudit');
+    const data = await res.json();
+    if (!data.audit) {
+      status.textContent = '⚠️ Code.gs er ikke opdateret til v3.2 endnu. Udgiv den nye version i Apps Script først.';
+    } else if (data.error) {
+      status.textContent = `⚠️ ${data.error}`;
+    } else {
+      status.textContent = '';
+      box.innerHTML = renderAudit(data);
+    }
+  } catch (err) {
+    status.textContent = '⚠️ Kontrollen kunne ikke gennemføres. Tjek forbindelsen, og prøv igen.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderAudit(d) {
+  const esc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
+  const list = a => a.map(gw => `GW${gw}`).join(', ');
+  const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const title = t => `<div style="font-size:12px; color:var(--gold-soft); font-weight:700; margin:14px 0 6px;">${t}</div>`;
+  const note = t => `<p class="hint" style="margin:6px 0 0;">${t}</p>`;
+
+  let html = title(!d.checkedGWs.length ? '⚠️ Ingen af de gemte runder er endelige hos FPL endnu'
+    : d.diffs.length ? `⚠️ ${d.diffs.length} afvigelse${d.diffs.length === 1 ? '' : 'r'} fundet i ${d.checkedGWs.length} kontrollerede runder`
+    : `✅ Alle ${d.checkedGWs.length} kontrollerede runder stemmer med FPL`);
+  if (d.pendingGWs.length) html += note(`Ikke kontrolleret, fordi FPL ikke er færdig med runden: ${list(d.pendingGWs)}.`);
+  if (d.missingGWs.length) html += note(`Færdigspillet, men ikke gemt i arket: ${list(d.missingGWs)}.`);
+  if (d.unknownTeams.length) html += note(`⚠️ Ukendte holdnavne i loggen, som ikke er talt med: ${d.unknownTeams.map(esc).join(', ')}.`);
+  d.problems.forEach(p => { html += note(`⚠️ ${esc(p)}`); });
+
+  if (d.diffs.length) {
+    html += title('Runder der afviger') + table(['GW','Hold','Arket','FPL','Forskel','Straftransfers'],
+      d.diffs.map(x => [x.gw, x.team, x.logPts, x.fplPts, signed(x.fplPts - x.logPts), x.logHits === x.fplHits ? x.logHits : `${x.logHits} → ${x.fplHits}`]));
+  }
+  if (d.placementChanges.length) {
+    html += title('Placeringer der ville ændre sig') + table(['GW','Hold','Gemt','Korrekt','Bøde'],
+      d.placementChanges.map(x => [x.gw, x.team, x.oldRank, x.newRank, x.fineChange ? `${signed(x.fineChange)} kr` : 'uændret']));
+  }
+  html += title('Sæsontotal pr. hold') + table(['Hold','Arket','FPL','Rundefejl','Ej gemte runder','Straftransfers','Rettet i arket','Bøde'],
+    [...d.teams].sort((a,b) => b.fplTotal - a.fplTotal).map(t => [t.name, t.sheetPts, t.fplTotal, signed(t.roundErrors), signed(t.notLogged), signed(-t.hitCost), signed(t.sheetVsLog), t.fineChange ? `${signed(t.fineChange)} kr` : '0']))
+    + note('Arket + rundefejl + ej gemte runder + straftransfers + rettet i arket = FPL. "Rettet i arket" er forskellen mellem loggen og totalen i Teams-fanen.');
+  return html;
 }
 
 async function deleteRound() {
@@ -515,7 +658,9 @@ async function loadState() {
     const res = await fetch(SHEET_URL);
     const data = await res.json();
     currentState = data;
+    ROTATION = data.rotation || [];
     renderLiveBodekasse(data);
+    renderSeasonHistory(data);
     renderGWOptions();
     if (!hasInitializedGW) {
       selectNextUnloggedGW();
@@ -525,6 +670,34 @@ async function loadState() {
   } catch (err) {
     status.textContent = "⚠️ Kunne ikke hente data — tjek URL og deployment (Anyone-adgang)";
   }
+}
+
+function renderSeasonHistory(data) {
+  const history = data.seasonHistory || [];
+
+  // Tidligere vindere: one row per season that has a recorded winner, newest first
+  const bySeasonWinner = {};
+  history.forEach(h => { if (h.isWinner) bySeasonWinner[h.season] = h; });
+  const seasons = Object.keys(bySeasonWinner).sort().reverse();
+  document.getElementById('previous-winners-body').innerHTML = seasons.length
+    ? seasons.map(s => {
+        const w = bySeasonWinner[s];
+        return `<tr><td>${s}</td><td>${w.team}</td><td>${w.seasonPts === "" ? '–' : w.seasonPts}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="3" class="hint">Ingen tidligere sæsoner registreret endnu.</td></tr>';
+
+  // Placeringshistorik: one card per team currently in the league, showing their rank across all
+  // recorded seasons in chronological order — "–" for any season a team didn't take part in.
+  const allSeasons = [...new Set(history.map(h => h.season))].sort();
+  const byTeam = {};
+  history.forEach(h => {
+    if (!byTeam[h.team]) byTeam[h.team] = {};
+    byTeam[h.team][h.season] = h.rank;
+  });
+  document.getElementById('placement-history-body').innerHTML = TEAM_NAMES.map(name => {
+    const places = allSeasons.map(s => (byTeam[name] && byTeam[name][s] != null) ? byTeam[name][s] : '–').join(' → ');
+    return `<div class="history-card"><div class="name">${name}</div><div class="places">${places || 'Ingen historik endnu'}</div></div>`;
+  }).join('');
 }
 
 function renderLiveBodekasse(data) {
@@ -589,6 +762,18 @@ function renderBonusOverview(data) {
 }
 
 async function calculate() {
+  const button = document.querySelector('button[onclick="calculate()"]');
+  if (button && button.disabled) return; // already running — ignore a rapid second click
+  if (button) button.disabled = true;
+
+  try {
+    await calculateInner();
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function calculateInner() {
   const gw = parseInt(document.getElementById('gw-input').value, 10) || 1;
   const status = document.getElementById('connection-status');
 
@@ -678,7 +863,7 @@ async function calculate() {
   document.getElementById('prompt-copy-row').style.display = 'none';
   renderRotationRows(); // rows/highlighting only — "Skribent denne uge" was just set correctly by renderFacts() above
 
-  if (SHEET_URL) persistToSheet(lastResults);
+  if (SHEET_URL) await persistToSheet(lastResults);
 }
 
 async function persistToSheet(d) {
@@ -705,11 +890,22 @@ async function persistToSheet(d) {
       alert(data.error + '\n\nEn anden må have indtastet denne runde i mellemtiden. Beregningen ovenfor blev IKKE gemt.');
     } else {
       status.textContent = '✅ Gemt til Google Sheet';
+      clearRoundInputs(); // prevents this round's numbers silently re-submitting under the next GW on a second click
       selectNextUnloggedGW();
     }
   } catch (err) {
     status.textContent = '⚠️ Kunne ikke gemme — tjek forbindelsen';
   }
+}
+
+function clearRoundInputs() {
+  TEAM_NAMES.forEach((name, i) => {
+    document.getElementById(`pts-${i}`).value = '';
+    document.getElementById(`tr-${i}`).value = '0';
+    document.getElementById(`chip-${i}`).value = 'Ingen';
+    document.getElementById(`extrafine-${i}`).value = '0';
+    document.getElementById(`note-${i}`).value = '';
+  });
 }
 
 function renderFacts(d) {
