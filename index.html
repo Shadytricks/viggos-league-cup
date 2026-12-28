@@ -170,7 +170,7 @@
   <div class="panel">
     <details>
       <summary>🔍 Kontrollér mod FPL <small style="color:var(--ink-dim);">(stemmer de gemte point?)</small></summary>
-      <p class="hint" style="margin-top:10px;">Sammenligner alle gemte runder med FPL's endelige tal og viser forskellene. Ændrer intet i arket.</p>
+      <p class="hint" style="margin-top:10px;">Sammenligner alle gemte runder med FPL's endelige tal og viser forskellene. Kontrollen ændrer intet. Er der fejl, kan de rettes bagefter med koden.</p>
       <button class="secondary" id="audit-btn" onclick="runAudit()" style="width:100%;">Kontrollér alle runder</button>
       <p class="hint" id="audit-status" style="margin:10px 0 0;"></p>
       <div id="audit-result" style="overflow-x:auto;"></div>
@@ -271,7 +271,7 @@
 
 </main>
 
-<footer>Viggos League Cup · Internt værktøj til ugentlig rundeskriv og bødekasse-beregning · v3.2</footer>
+<footer>Viggos League Cup · Internt værktøj til ugentlig rundeskriv og bødekasse-beregning · v3.3</footer>
 
 <script>
 const TEAM_NAMES = ["Lalboination", "Sunred Ultras", "Stardom Hotspurs", "Fred FC", "Kokos", "FC Tolstrup", "John Dennis", "FC Lindcastle"];
@@ -499,6 +499,8 @@ async function saveMappingAndFetch() {
   }
 }
 
+let lastAudit = null;
+
 async function runAudit() {
   const btn = document.getElementById('audit-btn');
   const status = document.getElementById('audit-status');
@@ -516,7 +518,9 @@ async function runAudit() {
       status.textContent = `⚠️ ${data.error}`;
     } else {
       status.textContent = '';
+      lastAudit = data;
       box.innerHTML = renderAudit(data);
+      updateRepairPreview();
     }
   } catch (err) {
     status.textContent = '⚠️ Kontrollen kunne ikke gennemføres. Tjek forbindelsen, og prøv igen.';
@@ -533,9 +537,11 @@ function renderAudit(d) {
   const title = t => `<div style="font-size:12px; color:var(--gold-soft); font-weight:700; margin:14px 0 6px;">${t}</div>`;
   const note = t => `<p class="hint" style="margin:6px 0 0;">${t}</p>`;
 
+  const hasErrors = d.repair && (d.repair.blocked || d.repair.changes.length > 0);
   let html = title(!d.checkedGWs.length ? '⚠️ Ingen af de gemte runder er endelige hos FPL endnu'
     : d.diffs.length ? `⚠️ ${d.diffs.length} afvigelse${d.diffs.length === 1 ? '' : 'r'} fundet i ${d.checkedGWs.length} kontrollerede runder`
-    : `✅ Alle ${d.checkedGWs.length} kontrollerede runder stemmer med FPL`);
+    : hasErrors ? `⚠️ Pointene stemmer i alle ${d.checkedGWs.length} kontrollerede runder, men der er fejl i totaler eller placeringer`
+    : `✅ Alt stemmer i de ${d.checkedGWs.length} kontrollerede runder`);
   if (d.pendingGWs.length) html += note(`Ikke kontrolleret, fordi FPL ikke er færdig med runden: ${list(d.pendingGWs)}.`);
   if (d.missingGWs.length) html += note(`Færdigspillet, men ikke gemt i arket: ${list(d.missingGWs)}.`);
   if (d.unknownTeams.length) html += note(`⚠️ Ukendte holdnavne i loggen, som ikke er talt med: ${d.unknownTeams.map(esc).join(', ')}.`);
@@ -552,7 +558,62 @@ function renderAudit(d) {
   html += title('Sæsontotal pr. hold') + table(['Hold','Arket','FPL','Rundefejl','Ej gemte runder','Straftransfers','Rettet i arket','Bøde'],
     [...d.teams].sort((a,b) => b.fplTotal - a.fplTotal).map(t => [t.name, t.sheetPts, t.fplTotal, signed(t.roundErrors), signed(t.notLogged), signed(-t.hitCost), signed(t.sheetVsLog), t.fineChange ? `${signed(t.fineChange)} kr` : '0']))
     + note('Arket + rundefejl + ej gemte runder + straftransfers + rettet i arket = FPL. "Rettet i arket" er forskellen mellem loggen og totalen i Teams-fanen.');
+  if (d.repair && d.repair.blocked) {
+    html += title('Kan ikke rettes automatisk') + note(`Årsag: ${esc(d.repair.blocked)}`);
+  } else if (d.repair && d.repair.changes.length) {
+    html += title('🔧 Ret fejlene')
+      + `<label style="display:flex; gap:8px; align-items:center; font-size:12px; margin-bottom:8px;"><input type="checkbox" id="repair-fines" checked onchange="updateRepairPreview()" style="width:auto;"> Ret også placeringer, bøder og rundesejre</label>`
+      + `<div id="repair-preview"></div>`
+      + note('Ekstra bøder, chips og noter bevares. Der gemmes først en kopi af Log, Teams og Records i nye faner i arket.')
+      + `<div style="margin-top:10px;"><label style="font-size:11px;">Kode</label><input type="password" id="repair-code-input" placeholder="Kode" style="margin-bottom:8px;"></div>`
+      + `<button class="secondary" id="repair-btn" onclick="runRepair()" style="width:100%;">Ret alle fejl</button>`;
+  }
   return html;
+}
+
+function updateRepairPreview() {
+  const box = document.getElementById('repair-preview');
+  if (!box || !lastAudit || !lastAudit.repair) return;
+  const withFines = document.getElementById('repair-fines').checked;
+  const esc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const rows = lastAudit.repair.changes.filter(c => withFines || !c.fines);
+  document.getElementById('repair-btn').disabled = rows.length === 0;
+  box.innerHTML = rows.length
+    ? `<table><thead><tr><th>Hvor</th><th>Hvad</th><th>Nu</th><th>Bliver til</th></tr></thead><tbody>${rows.map(c => `<tr><td>${esc(c.where)}</td><td>${esc(c.what)}</td><td>${esc(c.from)}</td><td><b>${esc(c.to)}</b></td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint" style="margin:0;">Ingen ændringer med dette valg.</p>';
+}
+
+async function runRepair() {
+  const btn = document.getElementById('repair-btn');
+  const status = document.getElementById('audit-status');
+  const withFines = document.getElementById('repair-fines').checked;
+  const code = document.getElementById('repair-code-input').value.trim();
+  if (btn.disabled) return;
+  if (!code) { alert('Skriv koden først.'); return; }
+  const count = lastAudit.repair.changes.filter(c => withFines || !c.fines).length;
+  if (!confirm(`Vil du rette ${count} tal i arket?\n\n${withFines ? 'Point, placeringer, bøder og rundesejre bliver rettet.' : 'Kun point, ekstra transfers og rekorder bliver rettet. Bøderne ændres ikke.'}\n\nDer gemmes en kopi først.`)) return;
+  btn.disabled = true;
+  status.textContent = 'Gemmer kopi og retter...';
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'repair', code, signature: lastAudit.repair.signature, includeFines: withFines})
+    });
+    const data = await res.json();
+    if (data.error || !data.repaired) {
+      status.textContent = `⛔ ${data.error || 'Arket svarede ikke som forventet. Kør kontrollen igen.'}`;
+      btn.disabled = false;
+      return;
+    }
+    currentState = data;
+    renderLiveBodekasse(data);
+    await runAudit();
+    status.textContent = `✅ Rettet. De gamle tal ligger i fanerne "${data.backup}" i arket.`;
+  } catch (err) {
+    status.textContent = '⚠️ Fik ikke svar fra arket. Kør kontrollen igen for at se, om fejlene blev rettet.';
+    btn.disabled = false;
+  }
 }
 
 async function deleteRound() {
