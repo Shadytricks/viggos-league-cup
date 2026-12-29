@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viggos League Cup</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Viggos">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="app-icon-192.png">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a0a0a;--flade:#171717;--guld:#d4af37;--guld-lys:#e8c968;--ink:#f2f0e8;--ink-dim:#a8a49a;--line:#2b2719;--kant:#5c5130;--red:#e8897f;--green:#6fc589;--panel-2:#171717;--gold-soft:#e8c968}
+*{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Saira,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(86px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+.test{background:#2a2410;color:var(--guld-lys);font-size:14px;text-align:center;padding:7px 16px}
+.side{padding:0 20px 28px}
+.side[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:22px 0 14px}
+.top h1{margin:0;font-size:28px;line-height:1.1;font-weight:700;outline:none}
+.top span{font-size:14px;color:var(--ink-dim)}
+.top.logo{align-items:center;padding:14px 0 12px}
+.top img{width:122px;height:36px;object-fit:contain;display:block}
+h2{margin:28px 0 6px;font-size:19px;font-weight:600}
+p{margin:0}
+.dim{color:var(--ink-dim);font-size:15px}
+#connection-status{font-size:14px;color:var(--ink-dim);padding-bottom:10px;min-height:0}
+#connection-status:empty{display:none}
+a{color:var(--guld-lys)}
+button,.knap{font:600 16px/1.2 Saira,system-ui,sans-serif;min-height:48px;padding:10px 16px;border-radius:11px;border:1px solid var(--guld);background:transparent;color:var(--guld-lys);width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+button.primary{background:var(--guld);color:#1a1400;font-size:17px;font-weight:700;min-height:52px}
+button:active,.knap:active{filter:brightness(.85)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--guld-lys);outline-offset:2px}
+.skribent{background:var(--guld);color:#1a1400;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.skribent .linje{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600}
+.skribent strong{font-size:34px;line-height:1.05}
+.skribent .knap{background:#1a1400;border:0;color:#f2dc8f}
+.hoved{display:flex;justify-content:space-between;align-items:center}
+.hoved h2{margin:22px 0 2px}.hoved a{font-size:15px;min-height:44px;display:flex;align-items:center;margin-top:18px;text-decoration:none}
+.raekke{display:flex;align-items:center;gap:14px;min-height:52px;border-top:1px solid var(--line);font-size:17px}
+.raekke.hoj{min-height:60px}
+.raekke:last-child{border-bottom:1px solid var(--line)}
+.raekke .nr{width:18px;font-size:18px;font-weight:700;color:var(--guld)}
+.raekke .nr.bund{color:var(--red)}
+.raekke .navn{flex:1;min-width:0}
+.raekke .tal{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;min-width:58px}
+.raekke .sejre{width:46px;text-align:right;color:#c9c5b9;font-size:16px}
+.foerste .navn{font-weight:700}
+.kolonner{display:flex;gap:14px;font-size:13px;color:var(--ink-dim);padding:4px 0 8px}
+.kasse{display:flex;justify-content:space-between;align-items:center;margin-top:24px;background:var(--flade);border-radius:16px;padding:16px 20px;color:var(--ink);text-decoration:none}
+.kasse b{display:block;font-size:30px;line-height:1.15}
+.boede{padding:7px 0}.boede div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:5px}
+.boede b{font-weight:600}.spor{height:5px;border-radius:3px;background:#24211a}.spor i{display:block;height:5px;border-radius:3px;background:var(--guld)}
+.bonus{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--line)}
+.bonus small{display:block;font-size:14px;color:var(--ink-dim)}.bonus b{font-weight:600;color:var(--guld-lys);white-space:nowrap}
+label,.etiket{display:block;font-size:16px;font-weight:600;margin:18px 0 6px}
+input,select,textarea{font:500 17px/1.4 Saira,system-ui,sans-serif;width:100%;min-height:46px;padding:9px 12px;border-radius:10px;border:1px solid var(--kant);background:var(--flade);color:var(--ink)}
+input[type=checkbox]{width:22px;min-height:22px}
+textarea{resize:vertical;display:block}
+::placeholder{color:#959085;opacity:1}
+.felt{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:10px;align-items:center;margin-bottom:6px;font-size:16px}
+.felt input{text-align:center;font-weight:600;font-size:18px;padding:6px}
+.felt.head{font-size:13px;color:var(--ink-dim);margin:14px 0 4px}.felt.head span+span{text-align:center}
+.ekstra{padding:12px 0;border-top:1px solid var(--line)}.ekstra b{display:block;font-weight:600;margin-bottom:6px}
+.ekstra div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}.ekstra .bred{grid-column:1/-1}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-size:17px;cursor:pointer;list-style:none;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--guld);border-bottom:2px solid var(--guld);transform:rotate(45deg);margin:0 6px 4px 12px;flex:none}
+details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.indhold{padding:2px 0 18px;font-size:15px;line-height:1.5;color:#c9c5b9}
+.hint{font-size:15px;color:var(--ink-dim);line-height:1.45}
+.status{font-size:15px;margin:10px 0 0;color:#c9c5b9}.status:empty{display:none}
+.report-box{font-size:15px;line-height:1.5}
+.blok{margin-top:14px;display:flex;flex-direction:column;gap:10px}.blok[hidden]{display:none}
+.afsnit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.afsnit button{border-color:var(--kant);background:var(--flade);color:var(--ink);padding:0}
+.afsnit button[aria-pressed=true]{background:var(--guld);border-color:var(--guld);color:#1a1400}
+#audit-result>div{font-size:15px!important}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:500;color:var(--ink-dim)}
+.rotation-current td{color:var(--guld-lys);font-weight:700}
+.bonus-badge{margin-left:8px;font-size:13px;color:var(--red);font-weight:600}
+.history-card{padding:9px 0;border-top:1px solid var(--line)}.history-card .name{font-weight:600;color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#131313;border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:13px;color:var(--ink-dim);text-decoration:none;border-radius:10px}
+nav a[aria-current]{color:var(--guld-lys);font-weight:600}
+nav svg,.ikon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mere{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--guld-lys);margin-right:-10px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="test">Testudgave: her bliver intet gemt i arket</div>
+
+<main>
+<section class="side" id="side-hjem">
+  <div class="top logo"><h1 tabindex="-1"><img src="data:image/png;base64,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" alt="Viggos League Cup"></h1><a class="mere" href="#mere" aria-label="Mere"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a></div>
+  <div id="connection-status" role="status">Henter...</div>
+  <div id="hjem-indhold"></div>
+</section>
+
+<section class="side" id="side-stilling" hidden>
+  <div class="top"><h1 tabindex="-1">Stilling</h1><span data-efter></span></div>
+  <div class="kolonner"><span style="flex:1;padding-left:32px">Hold</span><span style="width:46px;text-align:right">Sejre</span><span style="min-width:58px;text-align:right">Point</span></div>
+  <div id="stilling-body"></div>
+  <p class="dim" style="margin-top:14px">Nummer 7 og 8 starter næste sæsons skriveturnus.</p>
+</section>
+
+<section class="side" id="side-boeder" hidden>
+  <div class="top"><h1 tabindex="-1">Bødekasse</h1><span id="boede-total"></span></div>
+  <div id="live-bodekasse"></div>
+  <h2>Bonusspil</h2>
+  <div id="bonus-overview"></div>
+</section>
+
+<section class="side" id="side-indtast" hidden>
+  <div class="top"><h1 tabindex="-1">Indtast runde</h1></div>
+  <label for="gw-input" style="margin-top:0">Runde</label>
+  <select id="gw-input" onchange="initRotationTable()"></select>
+  <button type="button" id="hent-btn" onclick="hentPoint()" style="margin-top:12px">Hent point fra FPL</button>
+  <p class="status" id="fpl-fetch-status" role="status"></p>
+  <div class="felt head"><span>Hold</span><span>Point</span><span>Straftr.</span></div>
+  <div id="points-body"></div>
+  <details style="margin-top:14px"><summary>Chips, ekstra bøder og noter</summary><div id="extra-body"></div><div id="notes-body" hidden></div></details>
+  <label for="deadline-input">Næste deadline</label>
+  <input type="text" id="deadline-input" placeholder="Fx 24. april kl. 19.30">
+  <button type="button" class="primary" id="beregn-btn" onclick="calculate()" style="margin-top:18px">Beregn uden at gemme</button>
+  <p class="status" id="beregn-status" role="status"></p>
+  <div class="blok" id="facts-blok" hidden>
+    <h2 style="margin:10px 0 0" id="facts-titel">Opgørelse</h2>
+    <textarea class="report-box" id="facts-text" aria-labelledby="facts-titel" readonly rows="16"></textarea>
+    <button type="button" id="copy-facts-btn" onclick="copyBox('facts-text','copy-facts-btn')">Kopiér opgørelse</button>
+    <a class="knap" href="#skriv">Videre til rundeskriv</a>
+  </div>
+</section>
+
+<section class="side" id="side-skriv" hidden>
+  <div class="top"><h1 tabindex="-1">Rundeskriv</h1><span id="skriv-gw"></span></div>
+  <div class="raekke" style="flex-direction:column;align-items:flex-start;gap:2px;padding:12px 0"><span class="dim">Skribent</span><b id="writer-name" style="font-size:24px;line-height:1.2"></b></div>
+  <div class="blok" id="skriv-mangler"><p class="hint">Rundens tal skal være beregnet, før artiklen kan skrives.</p><a class="knap" href="#indtast">Gå til indtastning</a></div>
+  <div id="skriv-klar" hidden>
+    <label for="anecdotes-input">Stikord til artiklen</label>
+    <textarea id="anecdotes-input" rows="5" placeholder="Fx: Kokos glemte at skifte anfører"></textarea>
+    <span class="etiket" id="afsnit-etiket">Antal afsnit</span>
+    <div class="afsnit" role="group" aria-labelledby="afsnit-etiket" id="afsnit"></div>
+    <select id="length-select" hidden><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>
+    <div class="blok" style="margin-top:22px">
+      <button type="button" class="primary" id="gemini-btn" onclick="skrivArtikel()">Skriv artiklen med Gemini</button>
+      <button type="button" id="copy-prompt-btn" onclick="kopierPrompt()">Kopiér prompt til en anden AI</button>
+    </div>
+    <textarea id="prompt-text" aria-label="Prompt" readonly hidden></textarea><div id="prompt-copy-row" hidden></div>
+    <div class="blok">
+      <textarea class="report-box" id="article-text" aria-label="Artikel" readonly rows="18" style="display:none"></textarea>
+      <div id="article-copy-row" style="display:none"><button type="button" id="copy-article-btn" onclick="copyBox('article-text','copy-article-btn')">Kopiér artikel</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="side" id="side-mere" hidden>
+  <div class="top"><h1 tabindex="-1">Mere</h1><span>App, test 1</span></div>
+  <details><summary>Skriveturnus</summary><div class="indhold"><table><thead><tr><th>Runde</th><th>Skribent</th></tr></thead><tbody id="rotation-body"></tbody></table></div></details>
+  <details><summary>Kontrollér mod FPL</summary><div class="indhold"><p class="hint">Sammenligner alle gemte runder med FPL's endelige tal. Kontrollen ændrer intet.</p><button type="button" id="audit-btn" onclick="runAudit()" style="margin-top:12px">Kontrollér alle runder</button><p class="status" id="audit-status" role="status"></p><div id="audit-result" style="overflow-x:auto"></div></div></details>
+  <details><summary>Regelsæt</summary><div class="indhold">
+    <p><b>Ugens bøder:</b> nr. 1 betaler 0 kr, nr. 2-3 betaler 5 kr, nr. 4-5 betaler 10 kr, nr. 6-7 betaler 15 kr, og nr. 8 betaler 20 kr. Bøderne er dobbelte i GW10, 20 og 30.</p><br>
+    <p><b>Sæsonafslutning:</b> 25, 50, 75, 100, 115, 130, 145 og 160 kr fra nr. 1 til nr. 8. Nr. 7 og 8 starter næste sæson med at skrive Runden der gik.</p><br>
+    <p><b>Transfers:</b> 1 gratis transfer pr. runde, maks. 5 opsparet. Hver ekstra transfer koster 1 point i ligaen. Glemt indberetning koster 25 kr pr. transfer.</p><br>
+    <p><b>Bonusspil:</b> dårligste runde 50 kr, bedste runde 25 kr, flest vundne runder 25 kr, færrest vundne runder 50 kr, og flest ekstra transfers (FFP) 25 kr.</p><br>
+    <p><b>Manglende opdatering:</b> manglende Runden der gik koster 100 kr. Manglende eller forkert bødeopdatering koster 15 kr, og den, der påpeger fejlen, får 5 kr trukket fra.</p></div></details>
+  <details><summary>Tidligere vindere</summary><div class="indhold"><table><thead><tr><th>Sæson</th><th>Vinder</th><th>Point</th></tr></thead><tbody id="previous-winners-body"></tbody></table></div></details>
+  <details><summary>Placeringshistorik</summary><div class="indhold" id="placement-history-body"></div></details>
+  <details><summary>Afslut sæson</summary><div class="indhold"><p class="hint">Laver den endelige opgørelse som tekst. Arket bliver ikke ændret.</p><button type="button" onclick="endSeason()" style="margin:12px 0">Lav sæsonopgørelse</button><textarea class="report-box" id="season-end-text" aria-label="Sæsonopgørelse" readonly rows="18" style="display:none"></textarea><div id="season-end-copy-row" style="display:none;margin-top:10px"><button type="button" id="copy-season-btn" onclick="copyBox('season-end-text','copy-season-btn')">Kopiér</button></div></div></details>
+  <p class="hint" style="margin-top:18px">Slet en runde, ret FPL-kobling, ret fejl og ny sæson findes kun på <a href="./">den almindelige side</a>, mens appen testes.</p>
+</section>
+</main>
+
+<div hidden><select id="delete-gw-select"></select><div id="fpl-mapping-panel"></div><div id="fpl-mapping-rows"></div></div>
+
+<nav aria-label="Menu"><div>
+<a href="#hjem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Hjem</a>
+<a href="#stilling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10M2 20h20"/></svg>Stilling</a>
+<a href="#boeder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l11-3v3M15 13h5"/></svg>Bøder</a>
+<a href="#indtast"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Indtast</a>
+<a href="#skriv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Skriv</a>
+</div></nav>
+</div>
+<script>
+
+const TEAM_NAMES = ["Lalboination", "Sunred Ultras", "Stardom Hotspurs", "Fred FC", "Kokos", "FC Tolstrup", "John Dennis", "FC Lindcastle"];
+let ROTATION = []; // populated from currentState.rotation once the Google Sheet connects
+const WEEKLY_FINES = [0,5,5,10,10,15,15,20];
+const BONUS_ROUNDS = [10,20,30];
+const CHIPS = ["Ingen","Wildcard","Bench Boost","Triple Captain","Free Hit"];
+
+let SHEET_URL = 'https://script.google.com/macros/s/AKfycbyedfOyyQc-RAcwnaQuQqk7I-_68m7hsHPofzDEGthWYZt1CctEfBpIukjw5C_C6X2U/exec';
+let currentState = null;
+let lastResults = null;
+
+function renderGWOptions() {
+  const loggedGWs = (currentState && currentState.loggedGWs) ? currentState.loggedGWs : [];
+  const prevValue = document.getElementById('gw-input').value;
+  document.getElementById('gw-input').innerHTML = ROTATION.map(r => {
+    const isLogged = loggedGWs.includes(r.gw);
+    const label = `GW${r.gw}${BONUS_ROUNDS.includes(r.gw) ? ' (bonusrunde 2X)' : ''}${isLogged ? ' ✅ allerede indtastet' : ''}`;
+    return `<option value="${r.gw}">${label}</option>`;
+  }).join('');
+  if (prevValue) document.getElementById('gw-input').value = prevValue;
+
+  const delSel = document.getElementById('delete-gw-select');
+  if (loggedGWs.length === 0) {
+    delSel.innerHTML = '<option value="">Ingen runder gemt endnu</option>';
+    delSel.disabled = true;
+  } else {
+    delSel.disabled = false;
+    delSel.innerHTML = loggedGWs.map(gw => `<option value="${gw}">GW${gw}</option>`).join('');
+  }
+}
+
+let lastFplStandings = [];
+let hasInitializedGW = false;
+
+async function fetchFromFPL() {
+  const status = document.getElementById('fpl-fetch-status');
+  const gw = document.getElementById('gw-input').value;
+  status.textContent = 'Henter fra FPL...';
+  try {
+    // Check whether the 8 teams are mapped to FPL managers yet (uses league standings for the
+    // manager-picker list — the actual points/transfers always come from the per-manager history
+    // fetch below, so that part works for any gameweek, past or present, once mapping is done).
+    const res = await fetch(SHEET_URL + '?action=fplFetch');
+    const data = await res.json();
+    if (data.error) {
+      status.textContent = `⚠️ ${data.error}`;
+      return;
+    }
+    lastFplStandings = data.standings || [];
+    const mapping = data.mapping || [];
+    const isMapped = TEAM_NAMES.every(name => {
+      const m = mapping.find(x => x.ourTeam === name);
+      return m && m.fplEntryId;
+    });
+
+    if (!isMapped || lastFplStandings.length === 0) {
+      renderMappingPanel(mapping);
+      status.textContent = lastFplStandings.length === 0
+        ? '⚠️ Ingen data fundet i ligaen endnu (kan skyldes at ingen gameweek er afsluttet, eller forkert liga-ID i FPLConfig-arket).'
+        : 'Kobl jeres 8 hold til FPL-managere første gang, så husker arket det fremover.';
+      return;
+    }
+
+    await fetchHistoricalPointsForGW(gw);
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke hente fra FPL — tjek forbindelsen.';
+  }
+}
+
+function openNewSeasonPanel() {
+  const panel = document.getElementById('new-season-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+async function generateNewSeason() {
+  const status = document.getElementById('connection-status');
+  const seasonLabel = document.getElementById('new-season-label-input').value.trim();
+  const newLeagueId = document.getElementById('new-season-league-id-input').value.trim();
+  const code = document.getElementById('new-season-code-input').value.trim();
+
+  if (!seasonLabel) { alert('Indtast hvilken sæson der afsluttes (fx "26/27").'); return; }
+  if (!code) { alert('Indtast koden for at generere en ny sæson.'); return; }
+
+  const confirmed = confirm(
+    `Er du HELT sikker på at du vil afslutte sæson ${seasonLabel}?\n\n` +
+    `Dette vil:\n` +
+    `- Arkivere den nuværende slutstilling under "Tidligere vindere" og placeringshistorik\n` +
+    `- Generere en helt ny skrive-rotation for næste sæson\n` +
+    `- Nulstille bødekasse, sejre, sæsonpoint, transfers, log og rekorder til nul` +
+    (newLeagueId ? `\n- Opdatere FPL liga-ID til ${newLeagueId}` : '') + `\n\n` +
+    `Dette kan IKKE fortrydes. Fortsæt?`
+  );
+  if (!confirmed) return;
+
+  status.textContent = `Genererer ny sæson (${seasonLabel})...`;
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'generateNewSeason', seasonLabel, newLeagueId, code})
+    });
+    const data = await res.json();
+    if (data.error) {
+      status.textContent = `⛔ ${data.error}`;
+      alert(data.error);
+      return;
+    }
+    currentState = data;
+    ROTATION = data.rotation || [];
+    renderLiveBodekasse(data);
+    renderSeasonHistory(data);
+    renderGWOptions();
+    selectNextUnloggedGW();
+    document.getElementById('new-season-panel').style.display = 'none';
+    document.getElementById('new-season-label-input').value = '';
+    document.getElementById('new-season-league-id-input').value = '';
+    document.getElementById('new-season-code-input').value = '';
+    status.textContent = `✅ Ny sæson genereret — ${seasonLabel} er arkiveret, og rotationen er klar til næste sæson.`;
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke generere ny sæson — tjek forbindelsen.';
+  }
+}
+
+async function openMappingForEdit() {
+  const status = document.getElementById('fpl-fetch-status');
+  status.textContent = 'Henter nuværende kobling...';
+  try {
+    const res = await fetch(SHEET_URL + '?action=fplFetch');
+    const data = await res.json();
+    if (data.error) {
+      status.textContent = `⚠️ ${data.error}`;
+      return;
+    }
+    lastFplStandings = data.standings || [];
+    renderMappingPanel(data.mapping || []);
+    status.textContent = lastFplStandings.length === 0
+      ? '⚠️ Ingen liga-data at vælge mellem endnu — kan skyldes at ingen gameweek er afsluttet.'
+      : 'Ret det hold, der er koblet forkert, og tryk "Gem kobling & hent point".';
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke hente koblingen — tjek forbindelsen.';
+  }
+}
+
+async function fetchHistoricalPointsForGW(gw) {
+  const status = document.getElementById('fpl-fetch-status');
+  status.textContent = `Henter GW${gw} fra FPL...`;
+  try {
+    const res = await fetch(`${SHEET_URL}?action=fplFetchGW&gw=${gw}`);
+    const data = await res.json();
+    const results = data.results || [];
+    let filled = 0, missing = [];
+    results.forEach(r => {
+      const i = TEAM_NAMES.indexOf(r.ourTeam);
+      if (i === -1) return;
+      if (r.found) {
+        document.getElementById(`pts-${i}`).value = r.points;
+        document.getElementById(`tr-${i}`).value = r.extraTransfers;
+        filled++;
+      } else {
+        missing.push(`${r.ourTeam} (${r.reason || 'ukendt årsag'})`);
+      }
+    });
+    if (missing.length) {
+      status.textContent = `✅ ${filled}/8 hentet for GW${gw}. Mangler: ${missing.join(', ')} — tjek/tast disse manuelt.`;
+    } else {
+      status.textContent = `✅ Alle 8 holds point + ekstra transfers hentet for GW${gw} — tjek tallene, før du beregner.`;
+    }
+  } catch (err) {
+    status.textContent = `⚠️ Kunne ikke hente GW${gw} fra FPL.`;
+  }
+}
+
+function renderMappingPanel(mapping) {
+  const panel = document.getElementById('fpl-mapping-panel');
+  panel.style.display = 'block';
+  const options = lastFplStandings.map(s => `<option value="${s.entry}">${s.entry_name} (${s.player_name})</option>`).join('');
+  document.getElementById('fpl-mapping-rows').innerHTML = TEAM_NAMES.map((name, i) => {
+    return `<div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+      <span style="font-size:11.5px; width:110px; flex-shrink:0; color:var(--ink-dim);">${name}</span>
+      <select id="fplmap-${i}" style="flex:1;">
+        <option value="">– vælg FPL-hold –</option>
+        ${options}
+      </select>
+    </div>`;
+  }).join('');
+  if (mapping.length) {
+    TEAM_NAMES.forEach((name, i) => {
+      const existing = mapping.find(m => m.ourTeam === name);
+      if (existing && existing.fplEntryId) document.getElementById(`fplmap-${i}`).value = existing.fplEntryId;
+    });
+  }
+}
+
+async function saveMappingAndFetch() {
+  const code = document.getElementById('mapping-code-input').value.trim();
+  const status = document.getElementById('fpl-fetch-status');
+  if (!code) { alert('Indtast koden for at gemme koblingen.'); return; }
+
+  const mapping = TEAM_NAMES.map((name, i) => {
+    const sel = document.getElementById(`fplmap-${i}`);
+    const entryId = sel.value;
+    const match = lastFplStandings.find(s => String(s.entry) === String(entryId));
+    return {ourTeam: name, fplEntryId: entryId, fplEntryName: match ? match.entry_name : ''};
+  });
+
+  status.textContent = 'Gemmer kobling...';
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'saveMapping', mapping, code})
+    });
+    const data = await res.json();
+    if (data.error) {
+      status.textContent = `⛔ ${data.error}`;
+      alert(data.error);
+      return;
+    }
+    document.getElementById('fpl-mapping-panel').style.display = 'none';
+    document.getElementById('mapping-code-input').value = '';
+    await fetchHistoricalPointsForGW(document.getElementById('gw-input').value);
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke gemme koblingen.';
+  }
+}
+
+let lastAudit = null;
+
+async function runAudit() {
+  const btn = document.getElementById('audit-btn');
+  const status = document.getElementById('audit-status');
+  const box = document.getElementById('audit-result');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  box.innerHTML = '';
+  status.textContent = 'Henter alle runder fra FPL...';
+  try {
+    const res = await fetch(SHEET_URL + '?action=fplAudit');
+    const data = await res.json();
+    if (!data.audit) {
+      status.textContent = '⚠️ Code.gs er ikke opdateret til v3.2 endnu. Udgiv den nye version i Apps Script først.';
+    } else if (data.error) {
+      status.textContent = `⚠️ ${data.error}`;
+    } else {
+      status.textContent = '';
+      lastAudit = data;
+      box.innerHTML = renderAudit(data);
+      updateRepairPreview();
+    }
+  } catch (err) {
+    status.textContent = '⚠️ Kontrollen kunne ikke gennemføres. Tjek forbindelsen, og prøv igen.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderAudit(d) {
+  const esc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
+  const list = a => a.map(gw => `GW${gw}`).join(', ');
+  const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const title = t => `<div style="font-size:12px; color:var(--gold-soft); font-weight:700; margin:14px 0 6px;">${t}</div>`;
+  const note = t => `<p class="hint" style="margin:6px 0 0;">${t}</p>`;
+
+  const hasErrors = d.repair && (d.repair.blocked || d.repair.changes.length > 0);
+  let html = title(!d.checkedGWs.length ? '⚠️ Ingen af de gemte runder er endelige hos FPL endnu'
+    : d.diffs.length ? `⚠️ ${d.diffs.length} afvigelse${d.diffs.length === 1 ? '' : 'r'} fundet i ${d.checkedGWs.length} kontrollerede runder`
+    : hasErrors ? `⚠️ Pointene stemmer i alle ${d.checkedGWs.length} kontrollerede runder, men der er fejl i totaler eller placeringer`
+    : `✅ Alt stemmer i de ${d.checkedGWs.length} kontrollerede runder`);
+  if (d.pendingGWs.length) html += note(`Ikke kontrolleret, fordi FPL ikke er færdig med runden: ${list(d.pendingGWs)}.`);
+  if (d.missingGWs.length) html += note(`Færdigspillet, men ikke gemt i arket: ${list(d.missingGWs)}.`);
+  if (d.unknownTeams.length) html += note(`⚠️ Ukendte holdnavne i loggen, som ikke er talt med: ${d.unknownTeams.map(esc).join(', ')}.`);
+  d.problems.forEach(p => { html += note(`⚠️ ${esc(p)}`); });
+
+  if (d.diffs.length) {
+    html += title('Runder der afviger') + table(['GW','Hold','Arket','FPL','Forskel','Straftransfers'],
+      d.diffs.map(x => [x.gw, x.team, x.logPts, x.fplPts, signed(x.fplPts - x.logPts), x.logHits === x.fplHits ? x.logHits : `${x.logHits} → ${x.fplHits}`]));
+  }
+  if (d.placementChanges.length) {
+    html += title('Placeringer der ville ændre sig') + table(['GW','Hold','Gemt','Korrekt','Bøde'],
+      d.placementChanges.map(x => [x.gw, x.team, x.oldRank, x.newRank, x.fineChange ? `${signed(x.fineChange)} kr` : 'uændret']));
+  }
+  html += title('Sæsontotal pr. hold') + table(['Hold','Arket','FPL','Rundefejl','Ej gemte runder','Straftransfers','Rettet i arket','Bøde'],
+    [...d.teams].sort((a,b) => b.fplTotal - a.fplTotal).map(t => [t.name, t.sheetPts, t.fplTotal, signed(t.roundErrors), signed(t.notLogged), signed(-t.hitCost), signed(t.sheetVsLog), t.fineChange ? `${signed(t.fineChange)} kr` : '0']))
+    + note('Arket + rundefejl + ej gemte runder + straftransfers + rettet i arket = FPL. "Rettet i arket" er forskellen mellem loggen og totalen i Teams-fanen.');
+  if (d.repair && d.repair.blocked) {
+    html += title('Kan ikke rettes automatisk') + note(`Årsag: ${esc(d.repair.blocked)}`);
+  } else if (d.repair && d.repair.changes.length) {
+    html += note('Fejlene kan rettes på den almindelige side.');
+  } else if (false) {
+    html += title('🔧 Ret fejlene')
+      + `<label style="display:flex; gap:8px; align-items:center; font-size:12px; margin-bottom:8px;"><input type="checkbox" id="repair-fines" checked onchange="updateRepairPreview()" style="width:auto;"> Ret også placeringer, bøder og rundesejre</label>`
+      + `<div id="repair-preview"></div>`
+      + note('Ekstra bøder, chips og noter bevares. Der gemmes først en kopi af Log, Teams og Records i nye faner i arket.')
+      + `<div style="margin-top:10px;"><label style="font-size:11px;">Kode</label><input type="password" id="repair-code-input" placeholder="Kode" style="margin-bottom:8px;"></div>`
+      + `<button class="secondary" id="repair-btn" onclick="runRepair()" style="width:100%;">Ret alle fejl</button>`;
+  }
+  return html;
+}
+
+function updateRepairPreview() {
+  const box = document.getElementById('repair-preview');
+  if (!box || !lastAudit || !lastAudit.repair) return;
+  const withFines = document.getElementById('repair-fines').checked;
+  const esc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const rows = lastAudit.repair.changes.filter(c => withFines || !c.fines);
+  document.getElementById('repair-btn').disabled = rows.length === 0;
+  box.innerHTML = rows.length
+    ? `<table><thead><tr><th>Hvor</th><th>Hvad</th><th>Nu</th><th>Bliver til</th></tr></thead><tbody>${rows.map(c => `<tr><td>${esc(c.where)}</td><td>${esc(c.what)}</td><td>${esc(c.from)}</td><td><b>${esc(c.to)}</b></td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint" style="margin:0;">Ingen ændringer med dette valg.</p>';
+}
+
+async function runRepair() {
+  const btn = document.getElementById('repair-btn');
+  const status = document.getElementById('audit-status');
+  const withFines = document.getElementById('repair-fines').checked;
+  const code = document.getElementById('repair-code-input').value.trim();
+  if (btn.disabled) return;
+  if (!code) { alert('Skriv koden først.'); return; }
+  const count = lastAudit.repair.changes.filter(c => withFines || !c.fines).length;
+  if (!confirm(`Vil du rette ${count} tal i arket?\n\n${withFines ? 'Point, placeringer, bøder og rundesejre bliver rettet.' : 'Kun point, ekstra transfers og rekorder bliver rettet. Bøderne ændres ikke.'}\n\nDer gemmes en kopi først.`)) return;
+  btn.disabled = true;
+  status.textContent = 'Gemmer kopi og retter...';
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'repair', code, signature: lastAudit.repair.signature, includeFines: withFines})
+    });
+    const data = await res.json();
+    if (data.error || !data.repaired) {
+      status.textContent = `⛔ ${data.error || 'Arket svarede ikke som forventet. Kør kontrollen igen.'}`;
+      btn.disabled = false;
+      return;
+    }
+    currentState = data;
+    renderLiveBodekasse(data);
+    await runAudit();
+    status.textContent = `✅ Rettet. De gamle tal ligger i fanerne "${data.backup}" i arket.`;
+  } catch (err) {
+    status.textContent = '⚠️ Fik ikke svar fra arket. Kør kontrollen igen for at se, om fejlene blev rettet.';
+    btn.disabled = false;
+  }
+}
+
+async function deleteRound() {
+  const sel = document.getElementById('delete-gw-select');
+  const gw = sel.value;
+  if (!gw) return;
+  const code = document.getElementById('delete-code-input').value.trim();
+  if (!code) { alert('Indtast koden for at slette en runde.'); return; }
+  const confirmed = confirm(`Er du sikker på at du vil slette GW${gw} helt? Bøde, sejr, sæsonpoint og transfers for de 8 hold trækkes fra igen, og runden fjernes fra loggen. Det kan ikke fortrydes.`);
+  if (!confirmed) return;
+
+  const status = document.getElementById('connection-status');
+  status.textContent = `Sletter GW${gw}...`;
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'deleteRound', gw: gw, code: code})
+    });
+    const data = await res.json();
+    currentState = data;
+    renderLiveBodekasse(data);
+    renderGWOptions();
+    if (data.error) {
+      status.textContent = `⛔ ${data.error}`;
+      alert(data.error);
+    } else {
+      status.textContent = `✅ GW${gw} slettet`;
+      document.getElementById('delete-code-input').value = '';
+    }
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke slette — tjek forbindelsen';
+  }
+}
+
+function initInputs() {
+  renderGWOptions();
+
+  document.getElementById('points-body').innerHTML = TEAM_NAMES.map((name,i) => `
+    <div class="input-card">
+      <div class="input-card-name">${name}</div>
+      <input type="number" inputmode="numeric" id="pts-${i}" placeholder="0">
+    </div>
+  `).join('');
+  document.getElementById('extra-body').innerHTML = TEAM_NAMES.map((name,i) => `
+    <div class="input-card">
+      <div class="input-card-name">${name}</div>
+      <div style="display:flex; gap:6px;">
+        <input type="number" inputmode="numeric" id="tr-${i}" placeholder="0" value="0" style="flex:1;">
+        <select id="chip-${i}" style="flex:1.6;">${CHIPS.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('notes-body').innerHTML = TEAM_NAMES.map((name,i) => `
+    <div class="input-card">
+      <div class="input-card-name">${name}</div>
+      <div style="display:flex; gap:6px;">
+        <input type="number" inputmode="numeric" id="extrafine-${i}" placeholder="0 kr" value="0" style="flex:1;">
+        <input type="text" id="note-${i}" placeholder="Årsag (valgfrit)" style="flex:2;">
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRotationRows() {
+  const tbody = document.getElementById('rotation-body');
+  const currentGW = parseInt(document.getElementById('gw-input').value, 10) || 1;
+  const loggedGWs = (currentState && currentState.loggedGWs) ? currentState.loggedGWs : [];
+  tbody.innerHTML = ROTATION.map(r => {
+    const isBonus = BONUS_ROUNDS.includes(r.gw);
+    const isCurrent = r.gw === currentGW;
+    const isLogged = loggedGWs.includes(r.gw);
+    const rowStyle = isLogged ? ' style="text-decoration: line-through; opacity: 0.5;"' : '';
+    return `<tr class="${isCurrent ? 'rotation-current' : ''}"${rowStyle}><td>GW${r.gw}${isBonus ? '<span class="bonus-badge">2X</span>' : ''}${isLogged ? ' ✅' : ''}</td><td>${r.team}</td></tr>`;
+  }).join('');
+}
+
+function initRotationTable() {
+  // Full update: renders the rotation table AND syncs "Skribent denne uge" to whichever GW is currently
+  // selected in the dropdown. Used on page load and when the user manually changes the dropdown — but
+  // NOT after auto-advancing to the next round post-save, since that would overwrite the writer name
+  // renderFacts() just set for the round that was actually calculated (see selectNextUnloggedGW below).
+  renderRotationRows();
+  const currentGW = parseInt(document.getElementById('gw-input').value, 10) || 1;
+  const writerEntry = ROTATION.find(r => r.gw === currentGW);
+  document.getElementById('writer-name').textContent = writerEntry ? writerEntry.team : '?';
+}
+
+function selectNextUnloggedGW() {
+  const loggedGWs = (currentState && currentState.loggedGWs) ? currentState.loggedGWs : [];
+  const next = ROTATION.find(r => !loggedGWs.includes(r.gw));
+  if (next) {
+    document.getElementById('gw-input').value = next.gw;
+    renderRotationRows(); // rows/highlighting only — leaves "Skribent denne uge" alone, see comment above
+  }
+}
+
+async function loadState() {
+  const status = document.getElementById('connection-status');
+  if (!SHEET_URL) { status.textContent = 'Ikke forbundet — indsæt Web App-URL ovenfor'; return; }
+  status.textContent = 'Henter...';
+  try {
+    const res = await fetch(SHEET_URL);
+    const data = await res.json();
+    currentState = data;
+    ROTATION = data.rotation || [];
+    renderLiveBodekasse(data);
+    renderSeasonHistory(data);
+    renderGWOptions();
+    if (!hasInitializedGW) {
+      selectNextUnloggedGW();
+      hasInitializedGW = true;
+    }
+    status.textContent = '✅ Forbundet til Google Sheet';
+  } catch (err) {
+    status.textContent = "⚠️ Kunne ikke hente data — tjek URL og deployment (Anyone-adgang)";
+  }
+}
+
+function renderSeasonHistory(data) {
+  const history = data.seasonHistory || [];
+
+  // Tidligere vindere: one row per season that has a recorded winner, newest first
+  const bySeasonWinner = {};
+  history.forEach(h => { if (h.isWinner) bySeasonWinner[h.season] = h; });
+  const seasons = Object.keys(bySeasonWinner).sort().reverse();
+  document.getElementById('previous-winners-body').innerHTML = seasons.length
+    ? seasons.map(s => {
+        const w = bySeasonWinner[s];
+        return `<tr><td>${s}</td><td>${w.team}</td><td>${w.seasonPts === "" ? '–' : w.seasonPts}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="3" class="hint">Ingen tidligere sæsoner registreret endnu.</td></tr>';
+
+  // Placeringshistorik: one card per team currently in the league, showing their rank across all
+  // recorded seasons in chronological order — "–" for any season a team didn't take part in.
+  const allSeasons = [...new Set(history.map(h => h.season))].sort();
+  const byTeam = {};
+  history.forEach(h => {
+    if (!byTeam[h.team]) byTeam[h.team] = {};
+    byTeam[h.team][h.season] = h.rank;
+  });
+  document.getElementById('placement-history-body').innerHTML = TEAM_NAMES.map(name => {
+    const places = allSeasons.map(s => (byTeam[name] && byTeam[name][s] != null) ? byTeam[name][s] : '–').join(' → ');
+    return `<div class="history-card"><div class="name">${name}</div><div class="places">${places || 'Ingen historik endnu'}</div></div>`;
+  }).join('');
+}
+
+function renderLiveBodekasse(data) {
+  const sorted = [...data.teams].sort((a,b) => a.cumFine - b.cumFine);
+  document.getElementById('live-bodekasse').innerHTML = sorted.map((t,i) => `
+    <div class="live-total"><span>${i+1}. ${t.name}</span><span><b>${t.cumFine} kr</b></span></div>
+  `).join('');
+  renderBonusOverview(data);
+}
+
+function formatRecordTeams(record) {
+  // Groups by team name so the same team hitting the tied record in multiple gameweeks shows once
+  // with all its gameweeks together, instead of repeating the team name per occurrence.
+  const byTeam = {};
+  record.teams.forEach((t, i) => {
+    if (!byTeam[t]) byTeam[t] = [];
+    byTeam[t].push(record.gws[i]);
+  });
+  return Object.keys(byTeam).map(t => `${t} (GW${byTeam[t].join(', GW')})`).join(' & ');
+}
+
+function renderBonusOverview(data) {
+  const best = data.records && data.records.best && data.records.best.teams && data.records.best.teams.length ? data.records.best : null;
+  const worst = data.records && data.records.worst && data.records.worst.teams && data.records.worst.teams.length ? data.records.worst : null;
+  const teams = data.teams || [];
+  const hasRounds = data.loggedGWs && data.loggedGWs.length > 0;
+
+  let mostHTML = '<div class="places">Ingen runder gemt endnu</div>';
+  let fewestHTML = mostHTML;
+  let ffpHTML = hasRounds
+    ? '<div class="places">Ingen har taget ekstra transfers endnu</div>'
+    : '<div class="places">Ingen runder gemt endnu</div>';
+  if (teams.length && hasRounds) {
+    const maxWins = Math.max(...teams.map(t=>t.wins));
+    const minWins = Math.min(...teams.map(t=>t.wins));
+    const mostTeams = teams.filter(t=>t.wins===maxWins).map(t=>t.name);
+    const fewestTeams = teams.filter(t=>t.wins===minWins).map(t=>t.name);
+    mostHTML = `<div class="places">${mostTeams.join(' & ')} (${maxWins})</div>`;
+    fewestHTML = `<div class="places">${fewestTeams.join(' & ')} (${minWins})</div>`;
+
+    const maxTransfers = Math.max(...teams.map(t=>t.transfers||0));
+    if (maxTransfers > 0) {
+      const ffpTeams = teams.filter(t=>(t.transfers||0)===maxTransfers).map(t=>t.name);
+      ffpHTML = `<div class="places">${ffpTeams.join(' & ')} (${maxTransfers})</div>`;
+    }
+  }
+
+  const bestLabel = best ? formatRecordTeams(best) + ` — ${best.pts} p.` : null;
+  const worstLabel = worst ? formatRecordTeams(worst) + ` — ${worst.pts} p.` : null;
+
+  const cards = [
+    {label: 'Bedste runde', html: bestLabel ? `<div class="places">${bestLabel}</div>` : '<div class="places">Ingen data endnu</div>'},
+    {label: 'Dårligste runde', html: worstLabel ? `<div class="places">${worstLabel}</div>` : '<div class="places">Ingen data endnu</div>'},
+    {label: 'Flest rundesejre', html: mostHTML},
+    {label: 'Færrest rundesejre', html: fewestHTML},
+    {label: 'FFP (flest ekstra transfers)', html: ffpHTML},
+  ];
+
+  document.getElementById('bonus-overview').innerHTML = cards.map(c => `
+    <div class="history-card"><div class="name">${c.label}</div>${c.html}</div>
+  `).join('');
+}
+
+async function calculate() {
+  const button = document.querySelector('button[onclick="calculate()"]');
+  if (button && button.disabled) return; // already running — ignore a rapid second click
+  if (button) button.disabled = true;
+
+  try {
+    await calculateInner();
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function calculateInner() {
+  const gw = parseInt(document.getElementById('gw-input').value, 10) || 1;
+  const status = document.getElementById('connection-status');
+
+  if (SHEET_URL) {
+    status.textContent = 'Tjekker om runden allerede er indtastet...';
+    try {
+      const res = await fetch(SHEET_URL);
+      const freshState = await res.json();
+      currentState = freshState;
+      renderLiveBodekasse(freshState);
+      renderGWOptions();
+      if (freshState.loggedGWs && freshState.loggedGWs.includes(gw)) {
+        status.textContent = `⛔ GW${gw} er allerede indtastet`;
+        alert(`GW${gw} er allerede indtastet i arket — sandsynligvis af en anden lige nu. For at undgå dobbelt bødeoptælling er beregningen stoppet.\n\nSkal noget rettes, så gør det direkte i Google Sheetet (Log-fanebladet).`);
+        return;
+      }
+    } catch (err) {
+      status.textContent = '⚠️ Kunne ikke tjekke arket for eksisterende data — fortsætter uden live-tjek';
+    }
+  }
+
+  const isBonus = BONUS_ROUNDS.includes(gw);
+  const deadline = document.getElementById('deadline-input').value.trim();
+
+  const stateTeams = {};
+  if (currentState) currentState.teams.forEach(t => stateTeams[t.name] = t);
+
+  const results = TEAM_NAMES.map((name) => {
+    const i = TEAM_NAMES.indexOf(name);
+    const fplPts = parseFloat(document.getElementById(`pts-${i}`).value) || 0;
+    const extraTransfers = parseInt(document.getElementById(`tr-${i}`).value, 10) || 0;
+    const chip = document.getElementById(`chip-${i}`).value;
+    const extraFine = parseFloat(document.getElementById(`extrafine-${i}`).value) || 0;
+    const note = document.getElementById(`note-${i}`).value.trim();
+    const cumBefore = stateTeams[name] ? stateTeams[name].cumFine : 0;
+    const winsBefore = stateTeams[name] ? stateTeams[name].wins : 0;
+    const seasonPtsBefore = stateTeams[name] ? stateTeams[name].seasonPts : 0;
+    const leaguePts = fplPts - extraTransfers;
+    return {name, fplPts, extraTransfers, chip, extraFine, note, cumBefore, winsBefore, seasonPtsBefore, leaguePts};
+  });
+
+  // Tiebreak on equal league points: whoever ranks higher on cumulative season points (real FPL total,
+  // not bødekasse) before this round gets the better placement — matches the league's actual rule, not
+  // an arbitrary alphabetical fallback.
+  results.sort((a,b) => b.leaguePts - a.leaguePts || b.seasonPtsBefore - a.seasonPtsBefore || b.fplPts - a.fplPts || a.name.localeCompare(b.name));
+
+  let totalFine = 0;
+  results.forEach((r, i) => {
+    r.rank = i + 1;
+    r.placementFine = WEEKLY_FINES[i] * (isBonus ? 2 : 1);
+    r.fine = r.placementFine + r.extraFine; // extra bøde lægges oveni placeringsbøden, tæller med i bødekassen
+    r.cumAfter = r.cumBefore + r.fine;
+    r.isWinner = r.rank === 1;
+    r.winsAfter = r.winsBefore + (r.isWinner ? 1 : 0);
+    totalFine += r.fine;
+  });
+
+  const roundWinner = results[0];
+  const roundLoser = results[results.length - 1];
+
+  function computeTiedRecord(baseRecord, candidate, isBetter) {
+    const hasBase = baseRecord && baseRecord.teams && baseRecord.teams.length && baseRecord.pts !== "";
+    if (!hasBase) return {teams: [candidate.team], gws: [String(candidate.gw)], pts: candidate.pts};
+    if (candidate.pts === Number(baseRecord.pts)) {
+      const already = baseRecord.teams.some((t,i) => t === candidate.team && baseRecord.gws[i] === String(candidate.gw));
+      return already ? baseRecord : {teams: [...baseRecord.teams, candidate.team], gws: [...baseRecord.gws, String(candidate.gw)], pts: candidate.pts};
+    }
+    if (isBetter(candidate.pts, Number(baseRecord.pts))) return {teams: [candidate.team], gws: [String(candidate.gw)], pts: candidate.pts};
+    return baseRecord;
+  }
+
+  const bestCandidate = {team: roundWinner.name, gw: gw, pts: roundWinner.fplPts};
+  const bestRecord = computeTiedRecord(currentState ? currentState.records.best : null, bestCandidate, (a,b) => a > b);
+
+  const worstCandidate = {team: roundLoser.name, gw: gw, pts: roundLoser.fplPts};
+  const worstRecord = computeTiedRecord(currentState ? currentState.records.worst : null, worstCandidate, (a,b) => a < b);
+
+  const maxWins = Math.max(...results.map(r => r.winsAfter));
+  const minWins = Math.min(...results.map(r => r.winsAfter));
+  const mostWinsTeams = results.filter(r => r.winsAfter === maxWins).map(r => r.name);
+  const fewestWinsTeams = results.filter(r => r.winsAfter === minWins).map(r => r.name);
+
+  lastResults = {results, isBonus, totalFine, gw, deadline, bestRecord, worstRecord, mostWinsTeams, maxWins, fewestWinsTeams, minWins, bestCandidate, worstCandidate};
+
+  renderFacts(lastResults);
+  document.getElementById('prompt-text').style.display = 'none';
+  document.getElementById('prompt-copy-row').style.display = 'none';
+  renderRotationRows(); // rows/highlighting only — "Skribent denne uge" was just set correctly by renderFacts() above
+
+  if (SHEET_URL) await persistToSheet(lastResults);
+}
+
+async function persistToSheet(d) {
+  const status = document.getElementById('connection-status');
+  status.textContent = 'Gemmer til Google Sheet...';
+  try {
+    const payload = {
+      gw: d.gw,
+      results: d.results.map(r => ({name: r.name, fplPts: r.fplPts, leaguePts: r.leaguePts, fine: r.fine, chip: r.chip, extraTransfers: r.extraTransfers, note: r.note, isWinner: r.isWinner})),
+      bestCandidate: d.bestCandidate,
+      worstCandidate: d.worstCandidate
+    };
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    currentState = data;
+    renderLiveBodekasse(data);
+    renderGWOptions();
+    if (data.error) {
+      status.textContent = `⛔ ${data.error}`;
+      alert(data.error + '\n\nEn anden må have indtastet denne runde i mellemtiden. Beregningen ovenfor blev IKKE gemt.');
+    } else {
+      status.textContent = '✅ Gemt til Google Sheet';
+      clearRoundInputs(); // prevents this round's numbers silently re-submitting under the next GW on a second click
+      selectNextUnloggedGW();
+    }
+  } catch (err) {
+    status.textContent = '⚠️ Kunne ikke gemme — tjek forbindelsen';
+  }
+}
+
+function clearRoundInputs() {
+  TEAM_NAMES.forEach((name, i) => {
+    document.getElementById(`pts-${i}`).value = '';
+    document.getElementById(`tr-${i}`).value = '0';
+    document.getElementById(`chip-${i}`).value = 'Ingen';
+    document.getElementById(`extrafine-${i}`).value = '0';
+    document.getElementById(`note-${i}`).value = '';
+  });
+}
+
+function renderFacts(d) {
+  const writerEntry = ROTATION.find(r => r.gw === d.gw);
+  document.getElementById('writer-name').textContent = writerEntry ? writerEntry.team : '?';
+
+  let text = `Stillingen er opdateret:\n`;
+  d.results.forEach(r => {
+    const transferNote = r.extraTransfers > 0 ? ` (efter ${r.extraTransfers} straftransfer${r.extraTransfers > 1 ? 'er' : ''})` : '';
+    const noteStr = r.extraFine > 0 ? `(+ ${r.extraFine}kr${r.note ? ' ' + r.note : ''})` : (r.note ? `(${r.note})` : '');
+    text += `${r.rank}. ${r.name} med ${r.leaguePts}${r.rank===1?'':' point'}${transferNote}: ${r.fine} kr.${noteStr}\n`;
+  });
+
+  text += `\nDen samlede bødekasse lyder derfor således:\n`;
+  const byCum = [...d.results].sort((a,b) => a.cumAfter - b.cumAfter);
+  byCum.forEach((r, i) => { text += `${i+1} ${r.name} ${r.cumAfter} kr\n`; });
+
+  text += `\nBonusspillet er opdateret:\n`;
+  text += `*Den dårligste runde af alle: 50 kroner.*\n(${formatRecordTeams(d.worstRecord)}; ${d.worstRecord.pts} point)\n`;
+  text += `*Den bedste runde af alle: 25 kroner.*\n(${formatRecordTeams(d.bestRecord)}; ${d.bestRecord.pts} point)\n`;
+  text += `*Flest vundne runder: 25 kroner*\n(${d.mostWinsTeams.join(' & ')}; ${d.maxWins})\n`;
+  text += `*Færrest vundne runder 50 kroner:*\n(${d.fewestWinsTeams.join(' & ')}; ${d.minWins})\n`;
+
+  if (d.deadline) text += `\nNæste deadline er ${d.deadline}.`;
+
+  document.getElementById('facts-text').value = text;
+}
+
+function buildFullPrompt() {
+  if (!lastResults) return '';
+  const d = lastResults;
+  const anecdotes = document.getElementById('anecdotes-input').value.trim();
+  const writerEntry = ROTATION.find(r => r.gw === d.gw);
+  const managers = currentState && currentState.managers ? currentState.managers : [];
+
+  const lengthVal = document.getElementById('length-select').value;
+  const paragraphText = lengthVal === '1' ? '1 kort afsnit' : `${lengthVal} korte afsnit`;
+
+  let guide = (currentState && currentState.styleGuide) ? currentState.styleGuide : DEFAULT_STYLE_GUIDE;
+  guide = guide.split('{{AFSNIT}}').join(paragraphText);
+
+  const mgrLines = managers.filter(m => m.managerName || m.nickname || m.notes)
+    .map(m => `- ${m.team}: ${[m.managerName, m.nickname ? `("${m.nickname}")` : '', m.notes].filter(Boolean).join(' ')}`);
+
+  const chipLines = d.results.filter(r => r.chip && r.chip !== 'Ingen')
+    .map(r => `- ${r.name} brugte ${r.chip}`);
+  const extraTransferLines = d.results.filter(r => r.extraTransfers > 0)
+    .map(r => `- ${r.name} tog ${r.extraTransfers} ekstra transfer${r.extraTransfers > 1 ? 's' : ''} (udover den gratis)`);
+  const extraFineLines = d.results.filter(r => r.extraFine > 0)
+    .map(r => `- ${r.name} fik en ekstra bøde på ${r.extraFine} kr${r.note ? ' (' + r.note + ')' : ''}`);
+
+  let extra = `\nSkribent denne uge: ${writerEntry ? writerEntry.team : '?'}\n`;
+  if (chipLines.length) extra += `\nCHIPS BRUGT DENNE RUNDE:\n${chipLines.join('\n')}\n`;
+  if (extraTransferLines.length) extra += `\nEKSTRA TRANSFERS DENNE RUNDE:\n${extraTransferLines.join('\n')}\n`;
+  if (extraFineLines.length) extra += `\nEKSTRA BØDER DENNE RUNDE:\n${extraFineLines.join('\n')}\n`;
+  if (mgrLines.length) extra += `\nEKSTRA BAGGRUNDSINFO OM MANAGERNE (fra ManagerInfo-arket):\n${mgrLines.join('\n')}\n`;
+  if (anecdotes) extra += `\nSTIKORD/RYGTER FRA DENNE UGE (væv disse ind i historien):\n${anecdotes}\n`;
+
+  const dataBlock = document.getElementById('facts-text').value;
+  let finalPrompt;
+
+  if (guide.includes('[INDSÆT SHEET EXPORT HER]')) {
+    finalPrompt = guide.replace('[INDSÆT SHEET EXPORT HER]', dataBlock);
+    const marker = finalPrompt.lastIndexOf('DATA:');
+    if (marker !== -1) {
+      finalPrompt = finalPrompt.slice(0, marker) + extra + '\n' + finalPrompt.slice(marker);
+    } else {
+      finalPrompt += extra;
+    }
+  } else {
+    finalPrompt = guide + '\n' + extra + '\nDATA:\n' + dataBlock;
+  }
+
+  return finalPrompt;
+}
+
+function generatePrompt() {
+  const finalPrompt = buildFullPrompt();
+  if (!finalPrompt) return;
+  document.getElementById('prompt-text').value = finalPrompt;
+  document.getElementById('prompt-text').style.display = 'block';
+  document.getElementById('prompt-copy-row').style.display = 'block';
+}
+
+async function generateArticleDirectly() {
+  const finalPrompt = buildFullPrompt();
+  if (!finalPrompt) return;
+  const status = document.getElementById('fpl-fetch-status'); // reuse — visible near the top, fine for a short status ping too
+  const box = document.getElementById('article-text');
+  box.style.display = 'block';
+  box.value = 'Skriver artiklen — vent et par sekunder...';
+  document.getElementById('article-copy-row').style.display = 'none';
+  try {
+    const res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'generateArticle', prompt: finalPrompt})
+    });
+    const data = await res.json();
+    if (data.error) {
+      box.value = `⚠️ ${data.error}`;
+      return;
+    }
+    box.value = data.text || '(intet svar modtaget)';
+    document.getElementById('article-copy-row').style.display = 'block';
+  } catch (err) {
+    box.value = '⚠️ Kunne ikke kontakte Gemini — tjek forbindelsen.';
+  }
+}
+
+async function endSeason() {
+  const status = document.getElementById('connection-status');
+  if (!currentState) { alert('Ikke forbundet til Google Sheet endnu.'); return; }
+  const teams = currentState.teams || [];
+  if (!teams.length) { alert('Ingen data at afslutte sæsonen med.'); return; }
+  if (!confirm('Lav den endelige sæson-opgørelse? Det genererer bare en tekst til kopiering — ændrer ikke selve arket.')) return;
+
+  const PLACEMENT_FINES = [25, 50, 75, 100, 115, 130, 145, 160];
+  const bySeasonPts = [...teams].sort((a, b) => b.seasonPts - a.seasonPts);
+
+  // Start from each team's running bødekasse, then layer season-end placement fines and bonusspil fines
+  // on top — none of those are charged during the season itself, only settled here at the very end.
+  const totals = {};
+  teams.forEach(t => { totals[t.name] = t.cumFine; });
+  bySeasonPts.forEach((t, i) => { totals[t.name] = (totals[t.name] || 0) + (PLACEMENT_FINES[i] || 0); });
+
+  const best = currentState.records && currentState.records.best;
+  const worst = currentState.records && currentState.records.worst;
+  if (best && best.teams) [...new Set(best.teams)].forEach(n => { totals[n] = (totals[n] || 0) + 25; });
+  if (worst && worst.teams) [...new Set(worst.teams)].forEach(n => { totals[n] = (totals[n] || 0) + 50; });
+
+  const maxWins = Math.max(...teams.map(t => t.wins));
+  const minWins = Math.min(...teams.map(t => t.wins));
+  const mostWinsTeams = teams.filter(t => t.wins === maxWins).map(t => t.name);
+  const fewestWinsTeams = teams.filter(t => t.wins === minWins).map(t => t.name);
+  mostWinsTeams.forEach(n => { totals[n] = (totals[n] || 0) + 25; });
+  fewestWinsTeams.forEach(n => { totals[n] = (totals[n] || 0) + 50; });
+
+  const maxTransfers = Math.max(...teams.map(t => t.transfers || 0));
+  const ffpTeams = maxTransfers > 0 ? teams.filter(t => (t.transfers || 0) === maxTransfers).map(t => t.name) : [];
+  ffpTeams.forEach(n => { totals[n] = (totals[n] || 0) + 25; });
+
+  const relegated = [bySeasonPts[6] ? bySeasonPts[6].name : '?', bySeasonPts[7] ? bySeasonPts[7].name : '?'];
+
+  let text = `🏆 SÆSONEN ER AFSLUTTET 🏆\n\n`;
+  text += `Slutstilling (efter sæsonpoint):\n`;
+  bySeasonPts.forEach((t, i) => {
+    text += `${i + 1}. ${t.name} — ${t.seasonPts} point (sæsonbøde: ${PLACEMENT_FINES[i] || 0} kr)\n`;
+  });
+
+  text += `\nRelegation Fee — starter næste sæsons "Runden der gik"-rotation:\n${relegated.join(' & ')}\n`;
+
+  text += `\nBonusspillet — endelig opgørelse:\n`;
+  text += `*Den dårligste runde af alle: 50 kroner.*\n${worst && worst.teams && worst.teams.length ? `(${formatRecordTeams(worst)}; ${worst.pts} point)` : '(ingen data)'}\n`;
+  text += `*Den bedste runde af alle: 25 kroner.*\n${best && best.teams && best.teams.length ? `(${formatRecordTeams(best)}; ${best.pts} point)` : '(ingen data)'}\n`;
+  text += `*Flest vundne runder: 25 kroner*\n(${mostWinsTeams.join(' & ')}; ${maxWins})\n`;
+  text += `*Færrest vundne runder 50 kroner:*\n(${fewestWinsTeams.join(' & ')}; ${minWins})\n`;
+  text += `*FFP-bøde (flest ekstra transfers): 25 kroner*\n${ffpTeams.length ? `(${ffpTeams.join(' & ')}; ${maxTransfers})` : '(ingen har taget ekstra transfers)'}\n`;
+
+  text += `\nSAMLET BØDEKASSE (løbende bøder + sæsonbøder + bonusspil):\n`;
+  const finalSorted = Object.keys(totals).map(name => ({ name, total: totals[name] })).sort((a, b) => a.total - b.total);
+  finalSorted.forEach((t, i) => { text += `${i + 1} ${t.name} ${t.total} kr\n`; });
+
+  document.getElementById('season-end-text').value = text;
+  document.getElementById('season-end-text').style.display = 'block';
+  document.getElementById('season-end-copy-row').style.display = 'block';
+}
+
+function copyBox(id, btnId) {
+  const box = document.getElementById(id);
+  box.select();
+  document.execCommand('copy');
+
+  if (btnId) {
+    const btn = document.getElementById(btnId);
+    const original = btn.dataset.original || btn.textContent;
+    btn.dataset.original = original;
+    btn.textContent = '✅ Kopieret';
+    clearTimeout(btn._copyResetTimer);
+    btn._copyResetTimer = setTimeout(() => { btn.textContent = original; }, 1800);
+  }
+}
+
+const DEFAULT_STYLE_GUIDE = "Du er sportsjournalist for et useriøst, satirisk fantasy-fodboldmagasin.\n\nDu skal skrive en ugentlig rundeskrivelse om vores fantasy football liga ud fra dataene nedenfor.\n\nSTIL:\n- Dansk satire\n- Meget sjov og grovkornet humor\n- Overdrevne metaforer\n- Overdramatisér alt\n- Roast dårlige managers\n- Gør succes mistænkelig, arrogant eller ufortjent\n- Brug falske managercitater\n- Interne jokes og running gags er godt\n- Det skal føles som et useriøst tabloid sportsmagasin\n- Gå gerne lige til grænsen med grove jokes, uden at blive ondskabsfuld\n- Skriv som en sportsjournalist, der elsker drama mere end fakta\n\nSKRIVESTIL:\n- Én overskrift\n- Ingen underoverskrifter\n- {{AFSNIT}}\n- Flydende artikel uden punktform\n- Slut altid med:\n  1. Kort opsummering af top, bund og midte\n  2. Den præcise data-sektion (uden ændringer)\n\nPERSONLIGHEDER / RUNNING GAGS:\n\nKokos:\n- Tidligere dynasti-manager, jagter historisk storhed og \"Pep Guardiola-status\"\n- Kokos Newsletter, aura af en manager der forventer at vinde\n- Kan fremstilles som arrogant, kronet eller overarbejdet; Brit og lille Auggie kan indgå i historier\n- Går det dårligt: \"dynastiet krakelerer\". Går det godt: opfører sig som om ligaen allerede er afgjort\n\nFC Lindcastle:\n- Alpha-manager, stor-pik-energi, rolig og overlegen\n- Kommenterer sjældent men virker altid som om de ved noget andre ikke ved\n- Går det godt: giga-alpha energi. Går det dårligt: spiller cool og lader som ingenting\n\nSunred Ultras (Thomas Braae):\n- Massive coping vibes, modsiger sig selv\n- Forklarer hvorfor andres succes ikke tæller, bitter uden at indrømme det\n- Forklarer nederlag med dårlige undskyldninger, kan komme med latterligt arrogante citater\n\nFC Tolstrup (Jon Ulrich):\n- Historisk dårlig timing og dårlige beslutninger, ofte kædet sammen med bunden\n- Kendt for at snuble tilbage i problemer\n- Går det dårligt: dramatisk fortælling om kollaps. Går det godt: måske miraklet lever\n\nFred FC (Frederik Holme):\n- Emotionel manager med store udsving, impulsive beslutninger og stærke forklaringer bagefter\n- Taktisk geni den ene uge, komplet forvirret den næste\n- Går det dårligt: krisestemning og panik. Går det godt: \"projektet lykkes endelig\"\n- Andre kan antyde han enten er foran sin tid eller helt har mistet overblikket\n\nJohn Dennis (Tobias):\n- Ligaens moralske dommedagsprofet, ser korruption og konspirationer overalt\n- Kommer med dramatiske advarsler, beskylder gerne andre managers eller ligaen for noget lyssky\n\nStardom Hotspurs:\n- Mistænkelig succes, korruptionsrygter, baglokale-vibes, erotiske mængder held\n- Andre managers antyder snyd eller uretfærdige fordele; går det godt, mistænkeliggør det humoristisk\n\nLalboination (Lalo):\n- OneSeasonWonder-jokes, kan levere absurde toppræstationer\n- Mærkeligt anonym manager-energi, sniger sig gennem sæsonen uden nogen opdager det\n\nGENERELLE REGLER:\n- Kommentér på de største historier i runden, topstrid og bundstrid\n- Roast de dårligste managers, overdriv alt dramatisk\n- Dominerer nogen: gør dem arrogante eller mistænkelige. Kollapser nogen: gør det tragikomisk\n- Brug gerne falske, modsatrettede eller absurde managercitater\n- Antyd gerne korruption hvis noget virker mistænkeligt\n- Kommentér bonusspillet og bødekassen hvis relevant\n- Hvis noget stort statistisk sker, overdriv betydningen voldsomt\n\nMEGET VIGTIGT OM DATA:\nDen afsluttende data-sektion må IKKE omskrives, fortolkes eller genskabes kreativt. Gengiv dataene PRÆCIST som de står: samme rækkefølge, samme tal, samme formulering, ingen jokes eller kommentarer inde i selve data-sektionen. Data-sektionen skal indsættes 1:1 nederst i rundeskrivelsen.\n\nSatire, jokes, citater og analyse må kun ske i selve artikelteksten ovenfor dataene. Hvis noget virker mærkeligt i dataene, må det gerne kommenteres i artiklen — men selve data-blokken må aldrig ændres.\n\nVIGTIGT:\n- Brug dataene nedenfor aktivt, lav ikke jokes der direkte modsiger tallene\n- Tilpas historien til hvad der faktisk er sket i runden og sæsonen\n- Hvis data ikke understøtter en joke eller historie, så lad være\n- Hvis top eller bund statistisk er ved at være afgjort, skal det nævnes; hvis midten er tæt, skal det nævnes\n- Hold tonen sjov, men gør stadig rundeskriv realistisk i forhold til stillingen\n\nDATA:\n[INDSÆT SHEET EXPORT HER]";
+
+
+// ===== App layer (testudgave). Everything above is the live site's own code, copied in by build_app.py.
+// The functions below replace the site's functions of the same name, because the last declaration wins.
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const tal = n => Number(n || 0).toLocaleString('da-DK');
+
+// Last line of defence in the test build: no request that could change the sheet may leave the app.
+const rigtigFetch = window.fetch.bind(window);
+window.fetch = (url, opts) => {
+  if (opts && String(opts.method || 'GET').toUpperCase() !== 'GET') {
+    let action = '';
+    try { action = JSON.parse(opts.body).action; } catch (e) { /* unknown body: blocked below */ }
+    if (action !== 'generateArticle') return Promise.reject(new Error('Testudgaven gemmer ikke'));
+  }
+  return rigtigFetch(url, opts);
+};
+
+const SIDER = ['hjem','stilling','boeder','indtast','skriv','mere'];
+function visSide(flytFokus) {
+  const navn = SIDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'hjem';
+  SIDER.forEach(s => { $('side-' + s).hidden = s !== navn; });
+  document.querySelectorAll('nav a').forEach(a => {
+    if (a.getAttribute('href') === '#' + navn) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (navn === 'skriv') visSkriv();
+  window.scrollTo(0, 0);
+  if (flytFokus) $('side-' + navn).querySelector('h1').focus({preventScroll: true});
+}
+
+async function loadState() {
+  const status = $('connection-status');
+  try {
+    const gemt = JSON.parse(localStorage.getItem('viggos-app-state'));
+    if (gemt && gemt.teams && gemt.rotation) visData(gemt);
+  } catch (e) { /* no saved copy, or storage is blocked */ }
+  status.textContent = currentState ? 'Opdaterer...' : 'Henter jeres tal...';
+  try {
+    const data = await (await fetch(SHEET_URL)).json();
+    if (!data.teams || !data.rotation) throw new Error('uventet svar');
+    visData(data);
+    status.textContent = '';
+    try { localStorage.setItem('viggos-app-state', JSON.stringify(data)); } catch (e) { /* only a convenience */ }
+  } catch (err) {
+    status.innerHTML = `${currentState ? 'Kunne ikke opdatere. Du ser de senest hentede tal.' : 'Kunne ikke hente jeres tal.'} <a href="#hjem" onclick="loadState();return false">Prøv igen</a>`;
+  }
+}
+
+function visData(data) {
+  currentState = data;
+  ROTATION = data.rotation || [];
+  renderLiveBodekasse(data);
+  renderSeasonHistory(data);
+  renderGWOptions();
+  if (!lastResults && !harIndtastet()) selectNextUnloggedGW();
+  initRotationTable();
+  visHjem(data);
+  visStilling(data);
+}
+
+const harIndtastet = () => TEAM_NAMES.some((n, i) => $('pts-' + i).value !== '');
+const efterPoint = d => [...d.teams].sort((a, b) => b.seasonPts - a.seasonPts || a.name.localeCompare(b.name));
+
+function visHjem(d) {
+  const logged = d.loggedGWs || [];
+  const mangler = d.rotation.filter(r => !logged.includes(r.gw));
+  const nu = mangler[0], naeste = mangler[1];
+  const kasse = d.teams.reduce((a, t) => a + t.cumFine, 0);
+  $('hjem-indhold').innerHTML = (nu ? `
+    <div class="skribent">
+      <div class="linje"><span>Skribent i denne runde</span><span>GW${esc(nu.gw)}</span></div>
+      <strong>${esc(nu.team)}</strong>
+      ${BONUS_ROUNDS.includes(nu.gw) ? '<span>Bonusrunde med dobbelte bøder</span>' : ''}
+      ${naeste ? `<span>Næste gang er det ${esc(naeste.team)}</span>` : ''}
+      <a class="knap" href="#indtast">Indtast GW${esc(nu.gw)}</a>
+    </div>` : `<div class="skribent"><strong>Sæsonen er spillet</strong><a class="knap" href="#mere">Lav sæsonopgørelse</a></div>`) + `
+    <div class="hoved"><h2>Toppen</h2><a href="#stilling">Se stillingen</a></div>
+    <div>${efterPoint(d).slice(0, 3).map((t, i) => `<div class="raekke${i ? '' : ' foerste'}"><span class="nr">${i + 1}</span><span class="navn">${esc(t.name)}</span><span class="tal">${tal(t.seasonPts)}</span></div>`).join('')}</div>
+    <a class="kasse" href="#boeder"><span><span class="dim">I bødekassen</span><b>${tal(kasse)} kr</b></span><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--guld)"><path d="M9 5l7 7-7 7"/></svg></a>
+    <p class="dim" style="margin-top:14px">${logged.length} af ${d.rotation.length} runder gemt</p>`;
+}
+
+function visStilling(d) {
+  const logged = d.loggedGWs || [];
+  document.querySelectorAll('[data-efter]').forEach(e => { e.textContent = logged.length ? `Efter GW${Math.max(...logged)}` : ''; });
+  $('stilling-body').innerHTML = efterPoint(d).map((t, i) => `<div class="raekke hoj${i ? '' : ' foerste'}"><span class="nr${i > 5 ? ' bund' : ''}">${i + 1}</span><span class="navn">${esc(t.name)}</span><span class="sejre">${esc(t.wins)}</span><span class="tal">${tal(t.seasonPts)}</span></div>`).join('');
+}
+
+function renderLiveBodekasse(data) {
+  const hold = [...data.teams].sort((a, b) => a.cumFine - b.cumFine);
+  const max = Math.max(1, ...hold.map(t => t.cumFine));
+  $('boede-total').textContent = `${tal(hold.reduce((a, t) => a + t.cumFine, 0))} kr i alt`;
+  $('live-bodekasse').innerHTML = hold.map(t => `<div class="boede"><div><span>${esc(t.name)}</span><b>${tal(t.cumFine)} kr</b></div><div class="spor"><i style="width:${Math.max(0, t.cumFine / max * 100)}%"></i></div></div>`).join('');
+  renderBonusOverview(data);
+}
+
+function renderBonusOverview(d) {
+  const spillet = d.loggedGWs && d.loggedGWs.length > 0;
+  const rek = r => r && r.teams && r.teams.length ? [formatRecordTeams(r), `${r.pts} p.`] : ['Ingen runder gemt endnu', ''];
+  const med = (felt, v) => d.teams.filter(t => (t[felt] || 0) === v).map(t => t.name).join(' & ');
+  const wins = d.teams.map(t => t.wins), flest = Math.max(...wins), faerrest = Math.min(...wins), tr = Math.max(...d.teams.map(t => t.transfers || 0));
+  const tom = ['Ingen runder gemt endnu', ''];
+  $('bonus-overview').innerHTML = [
+    ['Bedste runde', ...rek(d.records && d.records.best)],
+    ['Dårligste runde', ...rek(d.records && d.records.worst)],
+    ['Flest rundesejre', ...(spillet ? [med('wins', flest), flest] : tom)],
+    ['Færrest rundesejre', ...(spillet ? [med('wins', faerrest), faerrest] : tom)],
+    ['Flest ekstra transfers (FFP)', ...(!spillet ? tom : tr > 0 ? [med('transfers', tr), tr] : ['Ingen har taget ekstra transfers endnu', ''])]
+  ].map(([l, t, v]) => `<div class="bonus"><span><small>${l}</small>${esc(t)}</span><b>${esc(v)}</b></div>`).join('');
+}
+
+function initInputs() {
+  renderGWOptions();
+  $('points-body').innerHTML = TEAM_NAMES.map((n, i) => `<div class="felt"><span>${esc(n)}</span><input type="number" inputmode="numeric" id="pts-${i}" placeholder="0" aria-label="Point, ${esc(n)}"><input type="number" inputmode="numeric" id="tr-${i}" value="0" aria-label="Straftransfers, ${esc(n)}"></div>`).join('');
+  $('extra-body').innerHTML = TEAM_NAMES.map((n, i) => `<div class="ekstra"><b>${esc(n)}</b><div><select id="chip-${i}" aria-label="Chip, ${esc(n)}">${CHIPS.map(c => `<option value="${c}">${c === 'Ingen' ? 'Ingen chip' : c}</option>`).join('')}</select><input type="number" inputmode="numeric" id="extrafine-${i}" placeholder="Bøde i kr" aria-label="Ekstra bøde i kr, ${esc(n)}"><input class="bred" type="text" id="note-${i}" placeholder="Årsag eller note" aria-label="Årsag eller note, ${esc(n)}"></div></div>`).join('');
+  $('afsnit').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" aria-pressed="${n === 4}" onclick="vaelgAfsnit(${n})">${n}</button>`).join('');
+}
+
+function vaelgAfsnit(n) {
+  $('length-select').value = String(n);
+  [...$('afsnit').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)));
+}
+
+async function hentPoint() {
+  const b = $('hent-btn');
+  if (b.disabled) return;
+  b.disabled = true;
+  try { await fetchFromFPL(); } finally { b.disabled = false; }
+}
+
+async function calculate() {
+  const b = $('beregn-btn'), s = $('beregn-status');
+  if (b.disabled) return;
+  if (!harIndtastet()) { s.textContent = 'Hent eller indtast point først.'; return; }
+  b.disabled = true;
+  s.textContent = 'Beregner...';
+  const foer = lastResults;
+  try {
+    await calculateInner();
+    s.textContent = lastResults !== foer ? 'Beregnet. Runden er ikke gemt i arket.' : $('connection-status').textContent;
+  } catch (err) {
+    s.textContent = 'Beregningen mislykkedes. Prøv igen.';
+  } finally {
+    b.disabled = false;
+    $('connection-status').textContent = '';
+  }
+  if (lastResults !== foer) { $('facts-blok').hidden = false; $('article-text').style.display = 'none'; $('article-copy-row').style.display = 'none'; }
+}
+
+// The live site's persistToSheet() saves the round. The test build must not.
+async function persistToSheet() {}
+
+function visSkriv() {
+  const klar = !!lastResults;
+  $('skriv-klar').hidden = !klar;
+  $('skriv-mangler').hidden = klar;
+  const gw = klar ? lastResults.gw : parseInt($('gw-input').value, 10);
+  const w = ROTATION.find(r => r.gw === gw);
+  $('writer-name').textContent = w ? w.team : 'Henter...';
+  $('skriv-gw').textContent = gw ? `GW${gw}` : '';
+}
+
+async function skrivArtikel() {
+  const b = $('gemini-btn');
+  if (b.disabled) return;
+  b.disabled = true;
+  b.textContent = 'Skriver...';
+  try { await generateArticleDirectly(); } finally { b.disabled = false; b.textContent = 'Skriv artiklen med Gemini'; }
+}
+
+function kopierPrompt() {
+  $('prompt-text').value = buildFullPrompt();
+  copyBox('prompt-text', 'copy-prompt-btn');
+}
+
+async function copyBox(id, btnId) {
+  const btn = $(btnId), felt = $(id);
+  const org = btn.dataset.original || btn.textContent;
+  btn.dataset.original = org;
+  let ok = true;
+  try { await navigator.clipboard.writeText(felt.value); }
+  catch (e) {
+    const skjult = felt.hidden;
+    felt.hidden = false; felt.select(); ok = document.execCommand('copy'); felt.hidden = skjult;
+  }
+  btn.textContent = ok ? 'Kopieret' : 'Kunne ikke kopiere';
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.textContent = org; }, 1800);
+}
+
+window.addEventListener('hashchange', () => visSide(true));
+
+initInputs();
+visSide(false);
+loadState();
+
+</script>
+</body>
+</html>
