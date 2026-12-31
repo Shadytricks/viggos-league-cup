@@ -21,8 +21,10 @@
 *{box-sizing:border-box}
 html{color-scheme:dark;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Saira,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(86px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
-.app::before{content:"";position:fixed;z-index:5;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg)}
+/* The page itself never scrolls, only <main> does. That keeps content from sliding under the phone's clock. */
+html,body{height:100%;overflow:hidden}
+.app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .test{background:#2a2410;color:var(--guld-lys);font-size:14px;text-align:center;padding:7px 16px}
 .side{padding:0 20px 28px}
 .side[hidden]{display:none}
@@ -101,7 +103,7 @@ th{font-size:13px;font-weight:500;color:var(--ink-dim)}
 .rotation-current td{color:var(--guld-lys);font-weight:700}
 .bonus-badge{margin-left:8px;font-size:13px;color:var(--red);font-weight:600}
 .history-card{padding:9px 0;border-top:1px solid var(--line)}.history-card .name{font-weight:600;color:var(--ink)}
-nav{z-index:5;position:fixed;left:0;right:0;bottom:0;background:#131313;border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) max(0px,calc(env(safe-area-inset-bottom) - 12px)) env(safe-area-inset-left)}
+nav{flex:none;background:#131313;border-top:1px solid var(--line);padding:0 0 max(0px,calc(env(safe-area-inset-bottom) - 12px))}
 nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px}
 nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:13px;color:var(--ink-dim);text-decoration:none;border-radius:10px}
 nav a[aria-current]{color:var(--guld-lys);font-weight:600}
@@ -180,7 +182,7 @@ nav svg,.ikon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:
 </section>
 
 <section class="side" id="side-mere" hidden>
-  <div class="top"><h1 tabindex="-1">Mere</h1><span>App, test 5</span></div>
+  <div class="top"><h1 tabindex="-1">Mere</h1><span>App, test 6</span></div>
   <details><summary>Kontrollér mod FPL</summary><div class="indhold"><p class="hint">Sammenligner alle gemte runder med FPL's endelige tal. Kontrollen ændrer intet.</p><button type="button" id="audit-btn" onclick="runAudit()" style="margin-top:12px">Kontrollér alle runder</button><p class="status" id="audit-status" role="status"></p><div id="audit-result" style="overflow-x:auto"></div></div></details>
   <details><summary>Regelsæt</summary><div class="indhold">
     <p><b>Ugens bøder:</b> nr. 1 betaler 0 kr, nr. 2-3 betaler 5 kr, nr. 4-5 betaler 10 kr, nr. 6-7 betaler 15 kr, og nr. 8 betaler 20 kr. Bøderne er dobbelte i GW10, 20 og 30.</p><br>
@@ -371,7 +373,7 @@ async function fetchHistoricalPointsForGW(gw) {
     if (missing.length) {
       status.textContent = `✅ ${filled}/8 hentet for GW${gw}. Mangler: ${missing.join(', ')} — tjek/tast disse manuelt.`;
     } else {
-      status.textContent = `✅ Alle 8 holds point + ekstra transfers hentet for GW${gw} — tjek tallene, før du beregner.`;
+      status.textContent = `✅ Alle 8 holds point + ekstra transfers hentet for GW${gw} — tjek tallene, og tryk "Beregn & gem runden".`;
     }
   } catch (err) {
     status.textContent = `⚠️ Kunne ikke hente GW${gw} fra FPL.`;
@@ -1113,7 +1115,7 @@ function visSide(flytFokus) {
     if (a.getAttribute('href') === '#' + navn) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   if (navn === 'skriv') visSkriv();
-  window.scrollTo(0, 0);
+  document.querySelector('main').scrollTop = 0;
   if (flytFokus) $('side-' + navn).querySelector('h1').focus({preventScroll: true});
 }
 
@@ -1233,6 +1235,30 @@ function sorterHold() {
   info.sort((a, b) => a.tom - b.tom || (a.tom ? a.i - b.i : b.liga - a.liga || b.s - a.s || b.p - a.p || a.n.localeCompare(b.n)));
   const liste = $('points-body');
   info.forEach(x => liste.appendChild(liste.querySelector(`[data-i="${x.i}"]`)));
+}
+
+// Same job as the site's version, but with messages a person can read.
+async function fetchHistoricalPointsForGW(gw) {
+  const status = $('fpl-fetch-status');
+  status.textContent = `Henter GW${gw} fra FPL...`;
+  let results;
+  try {
+    results = (await (await fetch(`${SHEET_URL}?action=fplFetchGW&gw=${gw}`)).json()).results || [];
+  } catch (err) {
+    status.textContent = 'Kunne ikke få fat i FPL. Prøv igen om lidt.';
+    return;
+  }
+  // Clear first, so points from another round can never be left standing under this one.
+  TEAM_NAMES.forEach((n, i) => { $('pts-' + i).value = ''; $('tr-' + i).value = '0'; });
+  const mangler = [];
+  TEAM_NAMES.forEach((n, i) => {
+    const r = results.find(x => x.ourTeam === n);
+    if (r && r.found) { $('pts-' + i).value = r.points; $('tr-' + i).value = r.extraTransfers; }
+    else mangler.push(r || {ourTeam: n});
+  });
+  if (!mangler.length) status.textContent = `Point og straftransfers er hentet for GW${gw}. Tjek tallene, før du beregner.`;
+  else if (mangler.length === TEAM_NAMES.length && mangler.every(r => /404/.test(r.reason || ''))) status.textContent = `GW${gw} er ikke begyndt hos FPL endnu. Du kan hente point, når rundens deadline er overskredet.`;
+  else status.textContent = `Der mangler point for ${mangler.map(r => r.ourTeam).join(', ')}. Prøv igen, eller tast dem selv.`;
 }
 
 async function hentPoint() {
